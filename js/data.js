@@ -133,7 +133,7 @@
   };
 
   /* Versión a la vista (Configuración y ventanas de importar): se cambia en cada subida. */
-  var VERSION = '01/12 · v2';
+  var VERSION = '01/12 · v3';
 
   global.PadelData = {
     VERSION: VERSION,

@@ -47,7 +47,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Fixed
 - **Nuestros horarios · la ronda de diciembre es solo diciembre** (antes enseñaba diciembre y enero). El periodo
-  siguiente a diciembre sigue siendo febrero: enero no tiene ronda.
+  siguiente a diciembre es enero.
 - **Cargar la ronda nueva el día 1**: una clasificación con grupos pero sin ningún resultado ya se acepta; se guardan
   los grupos (quién juega contra quién) y los resultados llegan con la siguiente carga.
 - Importar histórico: lee también el formato americano de la web del club (`10/22/2026 2:54:26 PM`, nivel

@@ -57,11 +57,11 @@
     return out;
   }
   /* Primer mes del periodo siguiente: tras julio (julio-agosto) va septiembre;
-     tras diciembre, febrero (en enero no hay ronda); si no, el mes de después. */
+     si no, el mes de después (tras diciembre, enero). */
   function nextPeriod(monthIso) {
     var w = windowMonths(monthIso), last = w[w.length - 1];
     var y = last[0], m = last[1] + 1;
-    if (m > 11) { m = 1; y++; }
+    if (m > 11) { m = 0; y++; }
     return isoOf(y, m, 1);
   }
   function windowDays(monthIso) {

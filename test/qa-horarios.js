@@ -220,7 +220,7 @@ async function mockApp(page, o) {
     })();
     check('Siguiente de septiembre = octubre', r[0] === '2026-10-01', r[0]);
     check('Siguiente de julio (julio-agosto) = septiembre', r[1] === '2026-09-01', r[1]);
-    check('Siguiente de diciembre = febrero (enero no tiene ronda)', r[2] === '2027-02-01', r[2]);
+    check('Siguiente de diciembre = enero', r[2] === '2027-01-01', r[2]);
 
     const { p, S } = await open({ av: [ME({ '2026-10-06': 15 }), MATE({ '2026-10-06': 2 })] });
     check('Arriba: elegir «Este mes» o el siguiente', await p.getAttribute('[data-av-period="actual"]', 'aria-pressed') === 'true' &&
@@ -252,8 +252,9 @@ async function mockApp(page, o) {
     const { p } = await open({ round: ROUND('2026-12-01'), av: [ME({ '2027-01-12': 15 }), MATE(null, false)], now: '2026-12-02T12:00:00Z' });
     const months = await p.$$eval('#em-av .av-month', els => els.map(e => e.textContent));
     const txt = await p.textContent('#em-av');
-    check('Diciembre: el calendario enseña solo diciembre (sin enero)', months.length === 0 && !/Enero/.test(txt) &&
-      txt.includes('en Diciembre.') && txt.includes('Siguiente · Febrero'), JSON.stringify(months));
+    const nDias = await p.locator('#em-av .av-cal .av-day').count();
+    check('Diciembre: el calendario enseña solo diciembre (sin enero)', months.length === 0 && nDias === 31 &&
+      txt.includes('en Diciembre.') && txt.includes('Siguiente · Enero'), JSON.stringify(months));
     await p.close();
   }
 

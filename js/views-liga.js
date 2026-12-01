@@ -210,7 +210,7 @@
       }).join('') + '</div></div>');
 
     h.push('<p class="field-note">La temporada la decide el mes en que se jugó: <b>S1</b> febrero→julio ' +
-      '(julio hasta agosto) y <b>S2</b> septiembre→diciembre (enero no tiene ronda). ' +
+      '(julio hasta agosto) y <b>S2</b> septiembre→enero (enero cuenta en el S2 del año anterior). ' +
       'Cargar dos veces lo mismo no duplica nada.</p>');
 
     h.push('<div class="field"><label for="ld-text">Clasificación</label>' +
