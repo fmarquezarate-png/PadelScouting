@@ -1266,6 +1266,14 @@ body[data-view="temporada"] .view-intro,body[data-view="liga"] .view-intro,body[
 .av-scope{margin-top:14px}
 .av-period{margin:4px 0 14px}
 .av-period .chip{min-height:44px;font-size:.82rem}
+/* «nunca puedo» */
+.av-never{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.av-never .note{margin:4px 0}
+.av-never-list{list-style:none;margin:12px 0 0;padding:0}
+.av-never-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.av-never-list .btn{min-width:44px;min-height:44px}
+.av-cal.edit .av-day.never{opacity:.45;border-style:dotted}
+.av-pick .chip.av-lock{opacity:.5;text-decoration:line-through}
 
 /* ---------- botón «Volver» (todas las pantallas menos la pista) ---------- */
 .tb-left{display:flex;align-items:center;gap:2px;min-width:0}

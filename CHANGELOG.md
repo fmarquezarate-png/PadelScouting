@@ -15,6 +15,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **Nuestros horarios · «Bloques que nunca puedo»**: eliges un bloque (18:00 · 19:15 · 20:30 · 21:45) para todos los
+  días entre semana o para un día concreto, o un sábado/domingo entero. Se guarda en tu cuenta y se quita de tus
+  horarios de ese mes en adelante, en todas tus parejas (los meses pasados no cambian). Tu pareja ve la regla
+  («Marta nunca puede…»). En el editor esos bloques salen con candado. Quitar la regla devuelve lo que había.
+  Base: tabla `availability_never` y `add_never_block` / `delete_never_block` (migración `2026-12-01_horarios_nunca.sql`).
 - **Volver atrás sin pasar por la pista**: el «atrás» del móvil (botón o gesto) vuelve a la pantalla anterior, a la
   misma altura y, en «El rival», con la pareja que mirabas. Si hay una ventana o el menú abiertos, primero los cierra.
   Botón **«‹» (Volver)** arriba a la izquierda en todas las pantallas menos la pista (en iPhone, con la app instalada,

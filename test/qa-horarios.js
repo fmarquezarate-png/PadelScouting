@@ -34,6 +34,18 @@ async function mockApp(page, o) {
     J(r, { ok: true, set_id: 1 });
   });
   await page.route('**/rest/v1/rpc/delete_pair_availability', r => { S.calls.push(['delete', JSON.parse(r.request().postData())]); J(r, { ok: true }); });
+  await page.route('**/rest/v1/rpc/add_never_block', r => {
+    const a = JSON.parse(r.request().postData()); S.calls.push(['never-add', a]);
+    if (S.failNever) return J(r, { message: 'sin red' }, 503);
+    const id = 100 + S.calls.length;
+    S.av = S.av.map(p => p.is_me ? Object.assign({}, p, { never: (p.never || []).concat([{ id, dow: a.p_dow, blocks: a.p_blocks }]) }) : p);
+    J(r, { ok: true, id });
+  });
+  await page.route('**/rest/v1/rpc/delete_never_block', r => {
+    const a = JSON.parse(r.request().postData()); S.calls.push(['never-del', a]);
+    S.av = S.av.map(p => p.is_me ? Object.assign({}, p, { never: (p.never || []).filter(x => x.id !== a.p_id) }) : p);
+    J(r, { ok: true });
+  });
   await page.addInitScript(() => localStorage.setItem('padel-scouting.session.v1', JSON.stringify({
     access_token: 't', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { email: 'test@example.com' } })));
   await page.addInitScript(n => { window.__PADEL_NOW__ = n; }, o.now || '2026-09-10T12:00:00Z');
@@ -242,6 +254,59 @@ async function mockApp(page, o) {
     const txt = await p.textContent('#em-av');
     check('Diciembre: el calendario enseña solo diciembre (sin enero)', months.length === 0 && !/Enero/.test(txt) &&
       txt.includes('en Diciembre.') && txt.includes('Siguiente · Febrero'), JSON.stringify(months));
+    await p.close();
+  }
+
+  /* ---------- «nunca puedo» ---------- */
+  {
+    const { p } = await open({ av: [ME(null), MATE(null)] });
+    const r = await p.evaluate(() => {
+      const H = window.PadelHorarios, R = [{ dow: null, blocks: 1 }, { dow: 2, blocks: 8 }, { dow: 0, blocks: 15 }];
+      return { mar: H.neverMask('2026-09-15', R), jue: H.neverMask('2026-09-17', R), sab: H.neverMask('2026-09-19', R),
+        dom: H.neverMask('2026-09-20', R), t1: H.neverText(R[0]), t2: H.neverText(R[1]), t3: H.neverText(R[2]) };
+    });
+    check('Nunca: martes quita 18:00 (todos) y 21:45 (martes)', r.mar === 9, r.mar);
+    check('Nunca: jueves solo 18:00; sábado nada; domingo entero', r.jue === 1 && r.sab === 0 && r.dom === 15, JSON.stringify(r));
+    check('Nunca: textos de las reglas', r.t1 === '18:00–19:15 · todos los días entre semana' && r.t2 === '21:45–23:00 · los martes' &&
+      r.t3 === 'Los domingos (todo el día)', [r.t1, r.t2, r.t3].join(' | '));
+    await p.close();
+  }
+  {
+    const meN = Object.assign(ME({ '2026-09-14': 15, '2026-09-17': 15, '2026-09-20': 15 }), { never: [{ id: 1, dow: null, blocks: 1 }, { id: 2, dow: 0, blocks: 15 }] });
+    const mateN = Object.assign(MATE({ '2026-09-14': 15 }), { never: [{ id: 9, dow: 3, blocks: 8 }] });
+    const { p, S } = await open({ av: [meN, mateN] });
+    const t = await box(p);
+    check('Nunca: se ven mis reglas y las de mi pareja', t.includes('Tú nunca puedes: 18:00–19:15 · todos los días entre semana · Los domingos (todo el día)') &&
+      t.includes('Marta nunca puede: 21:45–23:00 · los miércoles'), t.slice(t.indexOf('nunca') - 20, t.indexOf('nunca') + 200));
+    await p.click('[data-av="edit"]');
+    check('Nunca: en el editor el domingo no se puede marcar', await p.locator('[data-ed-day="2026-09-20"]').isDisabled());
+    await p.click('[data-ed="next"]'); await p.click('[data-ed-day="2026-09-17"]');
+    check('Nunca: el bloque de las 18:00 sale bloqueado', await p.locator('.av-pick .av-lock').count() === 1 &&
+      await p.locator('[data-ed-block="0"]').count() === 0);
+    await p.click('[data-ed="save"]'); await p.waitForTimeout(900);
+    const sv = S.saves[S.saves.length - 1] || { days: {} };
+    check('Nunca: se guarda sin las 18:00 ni el domingo', sv.days['2026-09-17'] === 14 && sv.days['2026-09-14'] === 14 && !sv.days['2026-09-20'],
+      JSON.stringify(sv.days));
+    /* ventana «Bloques que nunca puedo» */
+    await p.click('[data-av="never"]');
+    check('Nunca: la ventana lista mis reglas', await p.locator('[data-nv-del]').count() === 2);
+    check('Nunca: sin bloque elegido no deja añadir', await p.locator('[data-nv="add"]').isDisabled());
+    await p.click('[data-nv-dow="2"]'); await p.click('[data-nv-block="3"]'); await p.click('[data-nv="add"]'); await p.waitForTimeout(800);
+    const add = S.calls.filter(c => c[0] === 'never-add').pop();
+    check('Nunca: añadir martes 21:45', add && add[1].p_dow === 2 && add[1].p_blocks === 8, JSON.stringify(add));
+    check('Nunca: la nueva regla sale en la lista y en Este mes', await p.locator('[data-nv-del]').count() === 3 &&
+      (await box(p)).includes('21:45–23:00 · los martes'));
+    await p.click('[data-nv-dow="6"]');
+    check('Nunca: el sábado es el día entero (sin bloques)', await p.locator('[data-nv-block]').count() === 0 && !(await p.locator('[data-nv="add"]').isDisabled()));
+    await p.click('[data-nv-del="1"]'); await p.waitForTimeout(800);
+    const del = S.calls.filter(c => c[0] === 'never-del').pop();
+    check('Nunca: quitar una regla', del && del[1].p_id === 1 && await p.locator('[data-nv-del]').count() === 2);
+    S.failNever = true;
+    await p.click('[data-nv-dow="1"]'); await p.click('[data-nv-block="0"]'); await p.click('[data-nv="add"]'); await p.waitForTimeout(800);
+    check('Nunca: sin red lo dice y no cambia nada', (await p.textContent('.modal')).includes('No se ha guardado') &&
+      await p.locator('[data-nv-del]').count() === 2);
+    await p.click('[data-nv="close"]');
+    check('Nunca: cerrar la ventana', await p.locator('.modal').count() === 0);
     await p.close();
   }
 

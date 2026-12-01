@@ -8,7 +8,11 @@
    · Los horarios son de la persona y valen para todas sus parejas, salvo
      que marque «Distinto para esta pareja».
    · Si la pareja no usa la app, el calendario son tus horarios (y lo dice).
-   Base: get_pair_availability, save_availability, delete_pair_availability.
+   · «Nunca puedo»: bloques (o días de fin de semana enteros) que la persona no puede
+     nunca. Se guardan en su cuenta y la base los quita de este mes en adelante; la
+     pareja ve la regla. Si se quita, vuelve lo que había.
+   Base: get_pair_availability, save_availability, delete_pair_availability,
+         add_never_block, delete_never_block.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -85,6 +89,28 @@
     return runs(mask).map(function (r) { return shortTime(r[0]) + '–' + shortTime(r[1]); }).join(' · ');
   }
   function bits(mask) { var n = 0; for (var i = 0; i < 4; i++) if (mask & (1 << i)) n++; return n; }
+
+  /* ---------- «nunca puedo» ---------- */
+  var DIAS_PL = ['los domingos', 'los lunes', 'los martes', 'los miércoles', 'los jueves', 'los viernes', 'los sábados'];
+
+  /* Bloques que NUNCA se pueden ese día según las reglas (dow null = todos los días entre semana). */
+  function neverMask(iso, rules) {
+    var w = dow(iso), m = 0;
+    (rules || []).forEach(function (r) {
+      if (r.dow === w || (r.dow == null && w >= 1 && w <= 5)) m |= (+r.blocks || 0);
+    });
+    return isWeekend(iso) ? (m ? ALL : 0) : m;
+  }
+  /* «18:00 · todos los días entre semana», «19:15–21:45 · los martes», «Los domingos (todo el día)». */
+  function neverText(r) {
+    if (r.dow === 0 || r.dow === 6) { var t = DIAS_PL[r.dow] + ' (todo el día)'; return t.charAt(0).toUpperCase() + t.slice(1); }
+    var hrs = runs(+r.blocks || 0).map(function (x) { return x[0] + '–' + x[1]; }).join(' y ');
+    return hrs + ' · ' + (r.dow == null ? 'todos los días entre semana' : DIAS_PL[r.dow]);
+  }
+  function myRules() {
+    var c = state.data ? combine(state.data) : null;
+    return (c && c.me && c.me.never) || [];
+  }
 
   /* Cruza los horarios de la pareja.
      players: lo que devuelve get_pair_availability.
@@ -230,10 +256,24 @@
         '>Compartir con los rivales</button>' : '') + '</div>');
     if (mine) h.push('<p class="note">Tus horarios: ' + (c.me.scope === 'pareja' ? '<b>solo para esta pareja</b>.'
       : 'valen para <b>todas tus parejas</b> (puedes marcar unos distintos para esta).') + '</p>');
+    h.push(neverSummaryHtml(c));
     return h.join('');
   }
 
   function firstName(n) { return String(n || '').split(/\s+/)[0] || 'Tu pareja'; }
+
+  /* Las reglas «nunca» de los dos (la pareja también ve las tuyas) y el botón para cambiar las tuyas. */
+  function neverSummaryHtml(c) {
+    var h = ['<div class="av-never">'];
+    [[c.me, 'Tú nunca puedes'], [c.mate, c.mate ? firstName(c.mate.name) + ' nunca puede' : '']].forEach(function (x) {
+      var rules = x[0] && x[0].never || [];
+      if (!rules.length) return;
+      h.push('<p class="note"><span aria-hidden="true">🔒</span> <b>' + esc(x[1]) + ':</b> ' +
+        rules.map(function (r) { return esc(neverText(r)); }).join(' · ') + '.</p>');
+    });
+    h.push('<div class="btn-row tight"><button type="button" class="btn small ghost" data-av="never">Bloques que nunca puedo</button></div></div>');
+    return h.join('');
+  }
 
   /* Calendario de la pareja: verde = podéis los dos; los rectángulos son los 4 bloques. */
   function calendarHtml(c) {
@@ -286,6 +326,7 @@
         if (a === 'retry') load(true);
         else if (a === 'edit') openEditor();
         else if (a === 'share') share();
+        else if (a === 'never') openNever();
       });
     });
   }
@@ -305,11 +346,11 @@
     if (!state.data) return;          /* sin datos cargados no se edita (no se pisa nada a ciegas) */
     var c = combine(state.data);
     var mine = c.me && c.me.status === 'marcado' ? c.me.days || {} : {};
-    var days = {};
-    Object.keys(mine).forEach(function (d) { if (+mine[d]) days[d] = +mine[d]; });
+    var days = {}, rules = (c.me && c.me.never) || [];
+    Object.keys(mine).forEach(function (d) { var m = +mine[d] & ~neverMask(d, rules); if (m) days[d] = m; });
     var fut = futureDays(), free = fut.filter(function (d) { return days[d]; }).length;
     var hadPair = !!(c.me && c.me.status === 'marcado' && c.me.scope === 'pareja');
-    ed = { step: 1, mode: fut.length && free > fut.length / 2 ? 'cant' : 'can', days: days, pair: hadPair,
+    ed = { step: 1, mode: fut.length && free > fut.length / 2 ? 'cant' : 'can', days: days, pair: hadPair, rules: rules,
       hadPair: hadPair, focus: null, busy: false, error: null };
     paintEditor();
   }
@@ -319,13 +360,14 @@
     ed.mode = mode;
     /* «Marco los que NO puedo» parte de todo el mes libre si aún no hay nada marcado. */
     if (mode === 'cant' && !futureDays().some(function (d) { return ed.days[d]; })) {
-      futureDays().forEach(function (d) { ed.days[d] = ALL; });
+      futureDays().forEach(function (d) { var m = ALL & ~neverMask(d, ed.rules); if (m) ed.days[d] = m; });
     }
   }
 
   function tapDay(d) {
     if (ed.step === 1) {
-      if (ed.days[d]) delete ed.days[d]; else ed.days[d] = ALL;
+      var free = ALL & ~neverMask(d, ed.rules);
+      if (ed.days[d]) delete ed.days[d]; else if (free) ed.days[d] = free;
     } else if ((d in ed.days) && !isWeekend(d)) {
       ed.focus = ed.focus === d ? null : d;
     }
@@ -340,11 +382,11 @@
       var lead = (dow(days[0]) + 6) % 7;
       for (var i = 0; i < lead; i++) h.push('<span class="av-pad"></span>');
       days.forEach(function (d) {
-        var past = d < today, on = +ed.days[d] || 0, we = isWeekend(d);
-        var cls = 'av-day', pressed = false, dis = past;
+        var past = d < today, on = +ed.days[d] || 0, we = isWeekend(d), never = (ALL & ~neverMask(d, ed.rules)) === 0;
+        var cls = 'av-day', pressed = false, dis = past || never;
         if (ed.step === 1) {
           if (ed.mode === 'can') { if (on) { cls += ' sel'; pressed = true; } }
-          else if (!on && !past) { cls += ' busy'; pressed = true; }
+          else if (!on && !past && !never) { cls += ' busy'; pressed = true; }
         } else {
           /* Paso 2: solo se tocan los días abiertos entre semana (aunque les hayas quitado todos los bloques). */
           var open = (d in ed.days) && !past;
@@ -352,9 +394,10 @@
           if (ed.focus === d) cls += ' focus';
           dis = !open || we;
         }
+        if (never && !past) cls += ' never';
         if (past) cls += ' past';
         if (we) cls += ' we';
-        var lab = parts(d)[2] + ' ' + DIAS[dow(d)];
+        var lab = parts(d)[2] + ' ' + DIAS[dow(d)] + (never ? ': nunca puedes' : '');
         h.push('<button type="button" class="' + cls + '" data-ed-day="' + d + '"' + (dis ? ' disabled' : '') +
           ' aria-pressed="' + pressed + '" aria-label="' + esc(lab) + '"><b>' + parts(d)[2] + '</b>' +
           (ed.step === 2 && (d in ed.days) ? (we ? (on ? '<small>Libre</small>' : '') : barsHtml(on, 0)) : '') + '</button>');
@@ -390,9 +433,11 @@
         'El fin de semana cuenta el día entero.</p>');
       h.push(editorCalHtml());
       if (ed.focus) {
-        var m = +ed.days[ed.focus] || 0;
+        var m = +ed.days[ed.focus] || 0, nm = neverMask(ed.focus, ed.rules);
         h.push('<div class="av-pick"><div class="field-label">' + esc(DIAS[dow(ed.focus)] + ' ' + parts(ed.focus)[2]) + '</div>' +
           '<div class="chips grid2">' + BLOCKS.map(function (b, i) {
+            if (nm & (1 << i)) return '<button type="button" class="chip av-lock" disabled aria-label="' + b[0] + ': nunca puedes">' +
+              '<span aria-hidden="true">🔒</span> ' + b[0] + ' – ' + b[1] + '</button>';
             return '<button type="button" class="chip" data-ed-block="' + i + '" aria-pressed="' + !!(m & (1 << i)) + '">' +
               b[0] + ' – ' + b[1] + '</button>';
           }).join('') + '</div>' +
@@ -415,7 +460,7 @@
     });
     root.querySelectorAll('[data-ed-block]').forEach(function (b) {
       b.addEventListener('click', function () {
-        ed.days[ed.focus] = (+ed.days[ed.focus] || 0) ^ (1 << +b.getAttribute('data-ed-block'));
+        ed.days[ed.focus] = ((+ed.days[ed.focus] || 0) ^ (1 << +b.getAttribute('data-ed-block'))) & ~neverMask(ed.focus, ed.rules);
         paintEditor();
       });
     });
@@ -430,7 +475,9 @@
     if (a === 'back') { ed.step = 1; ed.error = null; paintEditor(); return; }
     if (a === 'copy') {
       var m = +ed.days[ed.focus] || 0;
-      Object.keys(ed.days).forEach(function (d) { if (!isWeekend(d) && ed.days[d] && d >= todayIso()) ed.days[d] = m || ed.days[d]; });
+      Object.keys(ed.days).forEach(function (d) {
+        if (!isWeekend(d) && ed.days[d] && d >= todayIso()) ed.days[d] = (m & ~neverMask(d, ed.rules)) || ed.days[d];
+      });
       if (app()) app().toast('Mismo horario en todos tus días entre semana.');
       paintEditor(); return;
     }
@@ -442,9 +489,9 @@
     var inWin = {}; windowDays(state.month).forEach(function (d) { inWin[d] = true; });
     var out = {};
     Object.keys(ed.days).forEach(function (d) {
-      var m = +ed.days[d] || 0;
+      var m = (isWeekend(d) ? (+ed.days[d] ? ALL : 0) : +ed.days[d] || 0) & ~neverMask(d, ed.rules);
       if (!inWin[d] || !m) return;
-      out[d] = isWeekend(d) ? ALL : m;
+      out[d] = m;
     });
     return out;
   }
@@ -468,6 +515,94 @@
     });
   }
 
+  /* ============================================================
+     «BLOQUES QUE NUNCA PUEDO» (se guardan al momento en tu cuenta)
+     ============================================================ */
+  var nv = null;
+  var NV_DIAS = [[null, 'Todos (L–V)'], [1, 'L'], [2, 'M'], [3, 'X'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D']];
+
+  function openNever() {
+    if (!state.data) return;          /* sin datos cargados no se edita */
+    nv = { dow: null, blocks: 0, busy: false, error: null };
+    paintNever();
+  }
+
+  function paintNever() {
+    var rules = myRules(), we = nv.dow === 0 || nv.dow === 6;
+    var h = ['<div class="modal-card em-modal av-modal" role="dialog" aria-modal="true" aria-labelledby="nv-t">'];
+    h.push('<h2 id="nv-t">Bloques que nunca puedo</h2>');
+    h.push('<p class="field-note">Se quitan de tus horarios de este mes en adelante, en todas tus parejas. ' +
+      'Tu pareja ve estas reglas. Si quitas una, vuelve lo que tenías marcado.</p>');
+    if (rules.length) {
+      h.push('<ul class="av-never-list">' + rules.map(function (r) {
+        return '<li><span><span aria-hidden="true">🔒</span> ' + esc(neverText(r)) + '</span>' +
+          '<button type="button" class="btn small ghost" data-nv-del="' + r.id + '"' + (nv.busy ? ' disabled' : '') +
+          ' aria-label="Quitar: ' + esc(neverText(r)) + '">✕</button></li>';
+      }).join('') + '</ul>');
+    } else {
+      h.push('<p class="note">Aún no tienes ninguna.</p>');
+    }
+    h.push('<div class="field-label" style="margin-top:14px">Día</div><div class="chips tight" role="group" aria-label="Día">' +
+      NV_DIAS.map(function (x) {
+        return '<button type="button" class="chip" data-nv-dow="' + (x[0] == null ? '' : x[0]) + '" aria-pressed="' + (nv.dow === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>');
+    if (we) {
+      h.push('<p class="field-note">El fin de semana no tiene bloques: será <b>el día entero</b>.</p>');
+    } else {
+      h.push('<div class="field-label" style="margin-top:12px">Bloques</div><div class="chips grid2" role="group" aria-label="Bloques">' +
+        BLOCKS.map(function (b, i) {
+          return '<button type="button" class="chip" data-nv-block="' + i + '" aria-pressed="' + !!(nv.blocks & (1 << i)) + '">' + b[0] + ' – ' + b[1] + '</button>';
+        }).join('') + '</div>');
+    }
+    if (nv.error) h.push('<div class="notice bad">' + esc(nv.error) + '</div>');
+    var ok = we || nv.blocks;
+    h.push('<div class="btn-row"><button class="btn primary" data-nv="add"' + (ok && !nv.busy ? '' : ' disabled') + '>' +
+      (nv.busy ? 'Guardando…' : 'Añadir') + '</button><button class="btn ghost" data-nv="close"' + (nv.busy ? ' disabled' : '') + '>Cerrar</button></div></div>');
+    var root = openModal(h.join(''));
+    root.querySelectorAll('[data-nv-dow]').forEach(function (b) {
+      b.addEventListener('click', function () { var v = b.getAttribute('data-nv-dow'); nv.dow = v === '' ? null : +v; paintNever(); });
+    });
+    root.querySelectorAll('[data-nv-block]').forEach(function (b) {
+      b.addEventListener('click', function () { nv.blocks ^= 1 << +b.getAttribute('data-nv-block'); paintNever(); });
+    });
+    root.querySelectorAll('[data-nv-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        neverCall('delete_never_block', { p_id: +b.getAttribute('data-nv-del') }, 'Regla quitada.');
+      });
+    });
+    root.querySelectorAll('[data-nv]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-nv') === 'close') { closeModal(); return; }
+        var we2 = nv.dow === 0 || nv.dow === 6;
+        neverCall('add_never_block', { p_dow: nv.dow, p_blocks: we2 ? ALL : nv.blocks }, 'Guardado: ya no saldrá en tus horarios.');
+      });
+    });
+  }
+
+  /* Guarda en la base y recarga; un fallo de red se dice y no cambia nada en pantalla. */
+  function neverCall(fn, args, okMsg) {
+    nv.busy = true; nv.error = null; paintNever();
+    var key = keyOf(state.team, state.month), saved = false;
+    withTimeout(DB().callAuthed(fn, args), LOAD_TIMEOUT_MS)
+      .then(function () {
+        saved = true;
+        return withTimeout(DB().callAuthed('get_pair_availability', { p_team_id: state.team, p_month: state.month }), LOAD_TIMEOUT_MS);
+      })
+      .then(function (rows) {
+        if (keyOf(state.team, state.month) === key) { state.data = Array.isArray(rows) ? rows : []; state.error = null; state.at = Date.now(); }
+        if (!nv) return;
+        nv.busy = false; nv.blocks = 0;
+        if (app()) app().toast(okMsg);
+        paintNever(); paintSection();
+      }, function (err) {
+        if (!nv) return;
+        nv.busy = false;
+        nv.error = saved ? 'Guardado, pero no se ha podido actualizar la pantalla. Cierra y vuelve a abrir.'
+          : 'No se ha guardado: ' + ((err && err.message) || 'error de red') + '. Vuelve a intentarlo.';
+        paintNever();
+      });
+  }
+
   function openModal(html) {
     var root = document.getElementById('modal-root');
     root.innerHTML = '<div class="modal">' + html + '</div>';
@@ -477,7 +612,7 @@
   function closeModal() {
     document.getElementById('modal-root').innerHTML = '';
     document.body.classList.remove('has-modal');
-    ed = null;
+    ed = null; nv = null;
   }
 
   /* ============================================================
@@ -621,6 +756,6 @@
   global.PadelHorarios = {
     BLOCKS: BLOCKS, state: state, sectionHtml: sectionHtml, bind: bind, load: load,
     monthOf: monthOf, windowMonths: windowMonths, windowDays: windowDays, isWeekend: isWeekend,
-    runs: runs, rangeText: rangeText, nextPeriod: nextPeriod, palette: palette, combine: combine, bits: bits, drawImage: drawImage, share: share
+    runs: runs, rangeText: rangeText, nextPeriod: nextPeriod, neverMask: neverMask, neverText: neverText, palette: palette, combine: combine, bits: bits, drawImage: drawImage, share: share
   };
 })(window);
