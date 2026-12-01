@@ -239,7 +239,9 @@ async function mockApp(page, o) {
   {
     const { p } = await open({ round: ROUND('2026-12-01'), av: [ME({ '2027-01-12': 15 }), MATE(null, false)], now: '2026-12-02T12:00:00Z' });
     const months = await p.$$eval('#em-av .av-month', els => els.map(e => e.textContent));
-    check('Diciembre: el calendario enseña solo diciembre', JSON.stringify(months) === '["Diciembre"]', JSON.stringify(months));
+    const txt = await p.textContent('#em-av');
+    check('Diciembre: el calendario enseña solo diciembre (sin enero)', months.length === 0 && !/Enero/.test(txt) &&
+      txt.includes('en Diciembre.') && txt.includes('Siguiente · Febrero'), JSON.stringify(months));
     await p.close();
   }
 
