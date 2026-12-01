@@ -2,8 +2,9 @@
    calendario.js · el calendario de la liga
    · Temporada 1 (S1): febrero → julio. La ronda de julio se puede
      jugar en julio y agosto.
-   · Temporada 2 (S2): septiembre → diciembre. La ronda de diciembre
-     se puede jugar en diciembre y enero (enero es del S2 del año anterior).
+   · Temporada 2 (S2): septiembre → diciembre. La ronda de diciembre se juega
+     solo en diciembre; enero no tiene ronda (si apareciera, cuenta en el S2
+     del año anterior).
    · Master: torneo aparte, fuera del ranking. No entra aquí.
    Manda el mes en que se JUGÓ. En el S1 de 2026 la web del mixto nombraba cada
    ronda con un mes de adelanto; hoy ya usa el mes real.

@@ -72,7 +72,7 @@ async function mockApp(page, o) {
     check('Bloques → texto: los dos del medio = 19:15–21:45', r.b === '19:15–21:45', r.b);
     check('Bloques → texto: sueltos se separan', r.c === '18–19:15 · 21:45–23', r.c);
     check('Fin de semana = «Libre»', r.d === 'Libre', r.d);
-    check('La ronda de diciembre cubre diciembre y enero', r.dec.length === 62 && r.dec[61] === '2027-01-31', r.dec.length + ' ' + r.dec[61]);
+    check('La ronda de diciembre cubre solo diciembre', r.dec.length === 31 && r.dec[30] === '2026-12-31', r.dec.length + ' ' + r.dec[30]);
     check('La ronda de julio cubre julio y agosto', r.jul.length === 62 && r.jul[61] === '2026-08-31');
     check('Un mes normal cubre solo ese mes', r.sep.length === 30);
     check('Pareja sin cuenta: el calendario son tus horarios', r.solo.mode === 'solo' && r.solo.shared['2026-09-17'] === 6);
@@ -208,7 +208,7 @@ async function mockApp(page, o) {
     })();
     check('Siguiente de septiembre = octubre', r[0] === '2026-10-01', r[0]);
     check('Siguiente de julio (julio-agosto) = septiembre', r[1] === '2026-09-01', r[1]);
-    check('Siguiente de diciembre (diciembre-enero) = febrero', r[2] === '2027-02-01', r[2]);
+    check('Siguiente de diciembre = febrero (enero no tiene ronda)', r[2] === '2027-02-01', r[2]);
 
     const { p, S } = await open({ av: [ME({ '2026-10-06': 15 }), MATE({ '2026-10-06': 2 })] });
     check('Arriba: elegir «Este mes» o el siguiente', await p.getAttribute('[data-av-period="actual"]', 'aria-pressed') === 'true' &&
@@ -235,11 +235,11 @@ async function mockApp(page, o) {
     await p.close();
   }
 
-  /* ---------- ronda de diciembre: diciembre y enero ---------- */
+  /* ---------- ronda de diciembre: solo diciembre ---------- */
   {
     const { p } = await open({ round: ROUND('2026-12-01'), av: [ME({ '2027-01-12': 15 }), MATE(null, false)], now: '2026-12-02T12:00:00Z' });
     const months = await p.$$eval('#em-av .av-month', els => els.map(e => e.textContent));
-    check('Diciembre: el calendario enseña diciembre y enero', JSON.stringify(months) === '["Diciembre","Enero"]', JSON.stringify(months));
+    check('Diciembre: el calendario enseña solo diciembre', JSON.stringify(months) === '["Diciembre"]', JSON.stringify(months));
     await p.close();
   }
 

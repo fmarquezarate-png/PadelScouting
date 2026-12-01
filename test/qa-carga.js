@@ -78,8 +78,17 @@ const check = (n, c, e) => (c ? ok : bad).push(n + (e ? ' → ' + e : ''));
   await page.fill('#ld-text', 'esto no es una clasificacion');
   await page.click('[data-action="parse"]'); await page.waitForTimeout(300);
   check('Rechaza texto que no es una clasificación',
-    (await page.textContent('#view')).includes('No he encontrado ningún resultado'));
+    (await page.textContent('#view')).includes('No he encontrado ningún grupo ni resultado'));
   check('Sin análisis válido no ofrece guardar', await page.locator('[data-action="save-league"]').count() === 0);
+
+  // --- ronda nueva el día 1: grupos sin ningún resultado ---
+  const NUEVA = 'Diciembre\nGrupo 1\nG\tP\tE\tN\tPT\tEquipo\tAna Perez /Gerard Sel\tDaniela Mu/Marc Coll\tMaria Jose/Agustin Ca\n' +
+    '1\t0\t0\t0\t0\t0\tAna Perez /Gerard Sel\t\t\t\n2\t0\t0\t0\t0\t0\tDaniela Mu/Marc Coll\t\t\t\n3\t0\t0\t0\t0\t0\tMaria Jose/Agustin Ca\t\t\t\n';
+  await page.fill('#ld-text', NUEVA);
+  await page.click('[data-action="parse"]'); await page.waitForTimeout(300);
+  const nv = await page.textContent('#view');
+  check('Ronda nueva sin resultados: la acepta para formar los grupos',
+    nv.includes('Aún sin resultados') && nv.includes('3 parejas') && await page.locator('[data-action="save-league"]').count() === 1);
 
   // --- clasificación real ---
   await page.fill('#ld-text', RAW);

@@ -210,7 +210,7 @@
       }).join('') + '</div></div>');
 
     h.push('<p class="field-note">La temporada la decide el mes en que se jugó: <b>S1</b> febrero→julio ' +
-      '(julio hasta agosto) y <b>S2</b> septiembre→diciembre (diciembre hasta enero). ' +
+      '(julio hasta agosto) y <b>S2</b> septiembre→diciembre (enero no tiene ronda). ' +
       'Cargar dos veces lo mismo no duplica nada.</p>');
 
     h.push('<div class="field"><label for="ld-text">Clasificación</label>' +
@@ -227,8 +227,9 @@
           return esc(M.label || ('Mes ' + M.n)) + ' (' + M.groups.length + ')';
         }).join(' · ') + '</li>' +
         '<li>' + p.teams.length + ' parejas</li>' +
-        '<li>' + p.matches.length + ' partidos, ' +
-        p.matches.filter(function (m) { return m.walkover; }).length + ' de ellos WO</li>' +
+        (p.matches.length ? '<li>' + p.matches.length + ' partidos, ' +
+          p.matches.filter(function (m) { return m.walkover; }).length + ' de ellos WO</li>'
+          : '<li>Aún sin resultados: se guardan los grupos de la ronda nueva</li>') +
         '<li>' + (p.warnings.length ? p.warnings.length + ' descuadres' : 'sin descuadres') + '</li>' +
         '<li>' + ((p.schedules || []).length ? p.schedules.length + ' partidos por jugar con fecha' : 'ningún partido por jugar con fecha') + '</li>' +
         '</ul><p class="field-note">Los partidos por jugar con fecha salen en La liga → Grupos y, si un partido vuestro aún no ' +
@@ -573,8 +574,13 @@
       if (!l.text.trim()) { l.error = 'Pega primero la clasificación.'; redraw(); return; }
       try {
         var parsed = global.LigaParser.parse(l.text);
-        if (!parsed.matches.length) {
-          l.error = 'No he encontrado ningún resultado. ¿Se han copiado las tabulaciones de la tabla?';
+        /* Una ronda recién publicada (el día 1) aún no tiene resultados, pero sí grupos:
+           vale igual, porque sirve para saber quién juega contra quién. */
+        var conGrupos = parsed.months.some(function (M) {
+          return M.groups.some(function (G) { return G.teams.length >= 2; });
+        });
+        if (!parsed.matches.length && !conGrupos) {
+          l.error = 'No he encontrado ningún grupo ni resultado. ¿Se han copiado las tabulaciones de la tabla?';
         } else {
           l.parsed = parsed;
         }

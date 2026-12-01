@@ -41,6 +41,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   en escalones; el eje solo marca grupos enteros).
 
 ### Fixed
+- **Nuestros horarios · la ronda de diciembre es solo diciembre** (antes enseñaba diciembre y enero). El periodo
+  siguiente a diciembre sigue siendo febrero: enero no tiene ronda.
+- **Cargar la ronda nueva el día 1**: una clasificación con grupos pero sin ningún resultado ya se acepta; se guardan
+  los grupos (quién juega contra quién) y los resultados llegan con la siguiente carga.
 - Importar histórico: lee también el formato americano de la web del club (`10/22/2026 2:54:26 PM`, nivel
   `2.99`) y las observaciones partidas en dos líneas; antes decía «No encuentro filas». Mismo resultado
   que con el formato de siempre (39 partidos, 5 correcciones con el histórico de Fran).

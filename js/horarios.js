@@ -40,12 +40,11 @@
   /* Primer día del mes de la ronda («2026-12-14» → «2026-12-01»). */
   function monthOf(iso) { var p = parts(iso); return isoOf(p[0], p[1], 1); }
 
-  /* Meses que cubre la ronda: la de julio se juega en julio y agosto; la de
-     diciembre, en diciembre y enero (js/calendario.js). El resto, un mes. */
+  /* Meses que cubre la ronda: la de julio se juega en julio y agosto.
+     El resto, un mes (la de diciembre, solo diciembre). */
   function windowMonths(monthIso) {
     var p = parts(monthIso), out = [[p[0], p[1]]];
     if (p[1] === 6) out.push([p[0], 7]);
-    if (p[1] === 11) out.push([p[0] + 1, 0]);
     return out;
   }
   function daysOfMonth(y, m) {
@@ -54,11 +53,11 @@
     return out;
   }
   /* Primer mes del periodo siguiente: tras julio (julio-agosto) va septiembre;
-     tras diciembre (diciembre-enero), febrero; si no, el mes de después. */
+     tras diciembre, febrero (en enero no hay ronda); si no, el mes de después. */
   function nextPeriod(monthIso) {
     var w = windowMonths(monthIso), last = w[w.length - 1];
     var y = last[0], m = last[1] + 1;
-    if (m > 11) { m = 0; y++; }
+    if (m > 11) { m = 1; y++; }
     return isoOf(y, m, 1);
   }
   function windowDays(monthIso) {
