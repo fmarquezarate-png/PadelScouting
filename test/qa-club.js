@@ -156,6 +156,31 @@ check('Todo el recorrido: sin filtro', C.seasonRange({ season: { slug: 'all:masc
   check('Mixto: tu pareja de mixto, no la de masculino', cm.cris.length === 0 && cm.partnerName === 'Laura');
   check('Mixto: la métrica del club también está', !(await page.isDisabled('[data-metric="club"]')));
 
+  /* Mi perfil: el ranking a la vista y se actualiza desde ahí. */
+  await page.evaluate(() => window.PadelApp.go('perfil')); await page.waitForSelector('#pf-rank .pf-rank-n'); await page.waitForTimeout(300);
+  const pr = await page.textContent('#pf-rank');
+  check('Perfil: «Mi ranking del club» con tu ranking y tu nivel', pr.includes('280') && pr.includes('Nivel') && pr.includes('2,9'), pr);
+  check('Perfil: el ranking de tu pareja', pr.includes('Cristian') && pr.includes('350'), pr);
+  check('Perfil: la tarjeta va antes de «Tus datos»', await page.evaluate(() =>
+    !!(document.getElementById('pf-rank').compareDocumentPosition([...document.querySelectorAll('#view h3')].find(x => x.textContent === 'Tus datos')) & 4)));
+  await page.click('[data-rk="open"]'); await page.waitForTimeout(200);
+  check('Perfil: abre la ventana «Mi ranking del club»', (await page.textContent('#ci-t')) === 'Mi ranking del club');
+  await page.fill('#ci-text', PASTE.replace('Ranking: 280', 'Ranking: 255')); await page.waitForTimeout(300);
+  await page.click('[data-ci="save"]'); await page.waitForTimeout(500);
+  check('Perfil: guarda lo tuyo', imports[imports.length - 1].p_who === 'me' && imports[imports.length - 1].p_ranking === 255);
+  await page.click('[data-ci="close"]'); await page.waitForTimeout(600);
+  check('Perfil: al cerrar, el ranking nuevo ya se ve', (await page.textContent('#pf-rank')).includes('255') && !(await page.textContent('#view')).includes('escalera'));
+  /* Sin conexión: no dice «aún no lo has puesto», avisa y deja reintentar. */
+  await page.route('**/rest/v1/rpc/get_my_club_levels', r => r.abort());
+  await page.evaluate(() => { window.PadelShell.resetRanking(); window.PadelApp.go('inicio'); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.PadelApp.go('perfil')); await page.waitForSelector('#pf-rank .notice.bad'); 
+  check('Perfil sin red: avisa y no lo da por vacío', !(await page.textContent('#pf-rank')).includes('Aún no') &&
+    await page.locator('[data-rk="retry"]').count() === 1);
+  await page.unroute('**/rest/v1/rpc/get_my_club_levels'); await page.route('**/rest/v1/rpc/get_my_club_levels', r => J(r, {}));
+  await page.click('[data-rk="retry"]'); await page.waitForTimeout(500);
+  check('Perfil: sin ranking guardado, botón «Poner mi ranking»', await page.locator('[data-rk="open"]').textContent() === 'Poner mi ranking');
+
   check('Sin errores de JavaScript', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
   ok.forEach(x => console.log('  ok  ' + x));

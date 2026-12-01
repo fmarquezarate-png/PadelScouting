@@ -917,18 +917,21 @@
     if (cd.ranking) bits.push('Ranking del club: <b>' + cd.ranking + '</b>');
     if (cd.partnerRanking) bits.push(esc(cd.partnerName) + ': <b>' + cd.partnerRanking + '</b>');
     row.innerHTML = (bits.length ? '<span class="club-rk">' + bits.join(' · ') + '</span>' : '') +
-      '<button class="btn ghost small" data-action="club-import">Importar histórico de juego</button>';
+      '<button class="btn ghost small" data-action="club-import">Mi ranking e histórico del club</button>';
     row.querySelector('[data-action="club-import"]').addEventListener('click', openClubImport);
   }
 
   /* ---------- importar el histórico (tuyo o de tu pareja) ---------- */
   var ci = null;
-  function openClubImport() {
+  /* opts (desde Mi perfil): { kind, onClose(cambiado) }. Siempre es lo tuyo, no la pareja que mira el admin. */
+  function openClubImport(opts) {
+    opts = opts && opts.onClose ? opts : null;
     var cd = club();
-    ci = { who: 'me', text: '', name: '', parsed: null, busy: false, error: null, result: null, kind: cd.kind, cd: cd };
+    ci = { who: 'me', text: '', name: '', parsed: null, busy: false, error: null, result: null,
+      kind: (opts && opts.kind) || cd.kind, cd: cd, opts: opts };
     /* Admin mirando otra pareja: se sube al jugador que elijas de esa pareja. */
     var m = PL.state.model;
-    if (clubKey() !== 'own' && m && m.teams[m.myTeamId]) {
+    if (!opts && clubKey() !== 'own' && m && m.teams[m.myTeamId]) {
       var t = m.teams[m.myTeamId];
       ci.admin = { a: t.playerA, b: t.playerB };
     }
@@ -942,18 +945,18 @@
   function clubImportHtml() {
     var u = global.PadelAuth && global.PadelAuth.user();
     var KIND = (global.PadelApp && global.PadelApp.KIND) || {};
-    var h = ['<div class="modal"><div class="modal-card"><h2 id="ci-t">Importar histórico de juego</h2>'];
+    var h = ['<div class="modal"><div class="modal-card"><h2 id="ci-t">' + (ci.opts ? 'Mi ranking del club' : 'Importar histórico de juego') + '</h2>'];
     if (!u) {
       h.push('<p class="lede">Hace falta tu cuenta: entra primero.</p><div class="btn-row">' +
         '<button class="btn primary" data-ci="login">Entrar</button><button class="btn ghost" data-ci="close">Cerrar</button></div>');
     } else if (ci.result) {
       h.push(ci.result.total == null ? '<p class="lede">✓ Guardado.</p>' +
-        '<div class="btn-row"><button class="btn primary" data-ci="close">Ver la escalera</button>' +
+        '<div class="btn-row"><button class="btn primary" data-ci="close">' + (ci.opts ? 'Listo' : 'Ver la escalera') + '</button>' +
         '<button class="btn ghost" data-ci="again">Importar otro</button></div>' :
         '<p class="lede">✓ Hecho: <b>' + ci.result.added + '</b> partidos nuevos' +
         (ci.result.hidden ? ', ' + ci.result.hidden + (ci.result.hidden === 1 ? ' apunte erróneo de antes quitado' : ' apuntes erróneos de antes quitados') : '') +
         (ci.result.updated ? ', ' + ci.result.updated + ' corregidos' : '') + '. Total guardado: <b>' + ci.result.total + '</b>.</p>' +
-        '<div class="btn-row"><button class="btn primary" data-ci="close">Ver la escalera</button>' +
+        '<div class="btn-row"><button class="btn primary" data-ci="close">' + (ci.opts ? 'Listo' : 'Ver la escalera') + '</button>' +
         '<button class="btn ghost" data-ci="again">Importar otro</button></div>');
     } else {
       h.push('<p class="lede">En la web del club, abre «Histórico del nivel de juego», selecciona toda la tabla ' +
@@ -1016,8 +1019,10 @@
 
     root.querySelectorAll('[data-ci="close"]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var changed = ci && ci.result;
+        var changed = ci && ci.result, opts = ci && ci.opts;
         closeClubImport();
+        if (changed && global.PadelShell && global.PadelShell.resetRanking) global.PadelShell.resetRanking();
+        if (opts) { if (changed) { ui.clubSrc = null; ui.club = null; } opts.onClose(!!changed); return; }
         if (changed) reloadClub(function () { ui.metric = 'club'; renderMetricsIfPresent(); var m = PL.state.model; if (m) drawChart(mine(m)); });
       });
     });
@@ -1078,6 +1083,7 @@
   global.PadelTemporada = {
     ui: ui, mine: mine, mineWO: mineWO, agg: agg, tile: tile, sectionHead: sectionHead,
     withModel: withModel, stopTimer: stopTimer, loadClub: loadClub, resetUi: resetUi, softReset: softReset, isS1: isS1, club: club,
+    openClubImport: openClubImport,
     renderTemporada: renderTemporada
   };
 })(window);

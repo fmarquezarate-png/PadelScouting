@@ -717,6 +717,9 @@ body[data-view="inicio"] .view{max-width:none;padding:0}
 .pf-list{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:4px 0 16px}
 .pf-list dt{font:600 11px/1.9 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .pf-list dd{font-weight:600}
+.pf-rank-row{display:flex;gap:32px;margin:2px 0 8px}
+.pf-rank-n{font-family:var(--disp);font-weight:900;font-size:2.4rem;line-height:1;letter-spacing:-.02em;color:var(--orange)}
+.pf-rank-k{font:600 11px/1.9 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .btn.small{padding:7px 12px;font-size:.82rem;min-height:0}
 .btn-row.tight{margin-top:8px;gap:8px}
 .note.center{text-align:center}

@@ -334,6 +334,49 @@
      ============================================================ */
   var photo = { busy: false, error: null };
   var pw = { open: false, busy: false, error: null, ok: false };
+  /* Mi ranking del club (lo mismo que se importa en «Nuestra temporada»). null = sin cargar. */
+  var rk = { data: null, loading: false, error: false };
+
+  function fmtDay(at) { return at ? at.slice(8, 10) + '/' + at.slice(5, 7) + '/' + at.slice(0, 4) : ''; }
+  function lastLevel(src) {
+    var r = src && src.rows && src.rows[src.rows.length - 1];
+    return r ? { level: String(r[2]).replace('.', ','), at: r[0] } : null;
+  }
+  function rankingCard(p) {
+    var h = '<section class="card pf-rank" id="pf-rank"><h3>Mi ranking del club</h3>';
+    if (rk.error) {
+      return h + '<div class="notice bad">No he podido cargar tu ranking. Revisa la conexión.</div>' +
+        '<div class="btn-row"><button class="btn" data-rk="retry">Reintentar</button></div></section>';
+    }
+    if (!rk.data) return h + '<p class="field-note">Cargando…</p></section>';
+    var mine = rk.data.me || {}, last = lastLevel(mine);
+    var pa = rk.data['partner:' + (p.category || 'masculina')] || {};
+    if (!mine.ranking && !last) {
+      h += '<p class="field-note">Aún no lo has puesto. En la web del club, copia tu «Histórico del nivel de juego» ' +
+        'y pégalo aquí: el ranking y el nivel salen solos.</p>' +
+        '<div class="btn-row"><button class="btn primary" data-rk="open">Poner mi ranking</button></div>';
+    } else {
+      h += '<div class="pf-rank-row"><div><div class="pf-rank-n">' + (mine.ranking ? esc(mine.ranking) : '—') + '</div>' +
+        '<div class="pf-rank-k">Ranking</div></div>' +
+        (last ? '<div><div class="pf-rank-n">' + esc(last.level) + '</div><div class="pf-rank-k">Nivel</div></div>' : '') + '</div>' +
+        (last ? '<p class="field-note">Con tus partidos hasta el ' + fmtDay(last.at) + '.</p>' : '') +
+        (pa.ranking ? '<p class="field-note">' + esc(pa.name || 'Tu pareja') + ': ranking <b>' + esc(pa.ranking) + '</b></p>' : '') +
+        '<div class="btn-row"><button class="btn" data-rk="open">Actualizar mi ranking</button></div>';
+    }
+    return h + '</section>';
+  }
+  function loadRanking(redraw) {
+    if (rk.loading) return;
+    rk.loading = true; rk.error = false;
+    DB().callAuthed('get_my_club_levels').then(function (r) {
+      rk.data = r || {}; rk.loading = false; still();
+    }).catch(function () {
+      /* Un fallo de red no es «no tienes ranking»: se dice y se puede reintentar. */
+      rk.loading = false; rk.error = true; still();
+    });
+    /* Si ya te has ido del perfil, no se repinta encima de otra pantalla. */
+    function still() { if (document.getElementById('pf-rank')) redraw(); }
+  }
 
   function renderPerfil(view, bind) {
     function redraw() { renderPerfil(view, bind); }
@@ -363,6 +406,9 @@
       (p.avatar ? '<button class="btn ghost small" data-pf="nophoto">Quitar</button>' : '') + '</div>' +
       '<input type="file" id="pf-file" accept="image/*" hidden></div></div>' +
       (photo.error ? '<div class="notice bad">' + esc(photo.error) + '</div>' : '') + '</section>');
+
+    if (rk.user !== u.email) { rk.data = null; rk.error = false; rk.user = u.email; }
+    h.push(rankingCard(p));
 
     h.push('<section class="card"><h3>Tus datos</h3><dl class="pf-list">' +
       '<dt>En la liga</dt><dd>' + esc(p.label || '—') + '</dd>' +
@@ -404,6 +450,17 @@
         }).catch(function (err) { pw.busy = false; pw.error = err.message; redraw(); });
       });
     });
+
+    view.querySelectorAll('[data-rk]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-rk') === 'retry') { loadRanking(redraw); redraw(); return; }
+        global.PadelTemporada.openClubImport({ kind: p.category || 'masculina', onClose: function (changed) {
+          if (changed) { rk.data = null; loadRanking(redraw); }
+          redraw();
+        } });
+      });
+    });
+    if (!rk.data && !rk.error) loadRanking(redraw);
 
     var file = document.getElementById('pf-file');
     view.querySelectorAll('[data-pf]').forEach(function (b) {
@@ -614,6 +671,7 @@
   global.PadelShell = {
     init: init, onNavigate: onNavigate, onProfile: onProfile, paintAvatar: paintAvatar,
     openWelcome: openWelcome, closeModal: closeModal, closeDrawer: closeDrawer,
-    renderPerfil: renderPerfil, renderConfig: renderConfig
+    renderPerfil: renderPerfil, renderConfig: renderConfig,
+    resetRanking: function () { rk.data = null; rk.error = false; }
   };
 })(window);
