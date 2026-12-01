@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Unreleased]
 
 ### Security
+- **Nivel del club privado de verdad**: `player_club_json` (pieza interna) se podía llamar directamente y devolvía el
+  nivel de cualquier jugador sin comprobar permiso. Ya solo se usa a través de `get_team_club` / `get_my_club_levels`,
+  que sí comprueban. Migración `2026-12-01b_nivel_club_privado.sql` (aplicada con el conector). La app no cambia.
 - **¿Olvidaste la contraseña?** en el formulario de entrar: correo con enlace → ventana «Contraseña nueva». No revela
   si un email tiene cuenta. Si el enlace caducó, ofrece pedir otro.
 - **Mi perfil → Seguridad → Cambiar contraseña**: pide la actual, la nueva dos veces (mínimo 8 caracteres, distinta).
