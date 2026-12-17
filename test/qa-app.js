@@ -53,14 +53,14 @@ const check = (n, c, e) => (c ? ok : bad).push(n + (e != null ? ' → ' + e : ''
   check('Portada: grupo y balance', t.includes('G13') && t.includes('12–5'));
   check('Portada: cuenta cuánto habéis subido', t.includes('17 puestos'));
   check('Portada: solo la pista, sin tarjetas repetidas', await page.locator('.home-card').count() === 0);
-  check('La pista tiene 7 zonas y «Este mes» en la red', await page.locator('.court .zone').count() === 8,
+  check('La pista tiene 7 zonas, «Este mes» en la red y la pizarra en el jardín', await page.locator('.court .zone').count() === 9,
     await page.locator('.court .zone').count());
   check('La pista es la foto realista', await page.evaluate(() => {
     const img = document.querySelector('.court-photo img'); return !!(img && img.complete && img.naturalWidth > 0);
   }));
   check('El rival espera en la puerta', await page.locator('.court .zone.door[data-view="rival"]').count() === 1);
   check('Las zonas son accesibles con teclado',
-    await page.locator('.court .zone[tabindex="0"][role="button"]').count() === 8);
+    await page.locator('.court .zone[tabindex="0"][role="button"]').count() === 9);
   const labels = await page.$$eval('.court .zt', els => els.map(e => e.getBoundingClientRect()));
   let overlap = 0;
   for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {

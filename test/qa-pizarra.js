@@ -150,11 +150,12 @@ async function mockApp(page, o) {
     check('En el menú: «Fechas y horarios»', await p.locator('[data-drawer-go="pizarra"]').count() === 1);
     await p.evaluate(() => window.PadelApp.go('inicio'));
     await p.waitForTimeout(1200);
-    const card = await p.textContent('[data-pz-card]').catch(() => '');
-    check('Portada: tarjeta con el próximo partido', card.includes('Fechas y horarios') && card.includes('Jue 10'), card);
-    await p.click('[data-pz-card]');
-    await p.waitForTimeout(600);
-    check('La tarjeta lleva a la pizarra', await p.evaluate(() => window.PadelApp.state.view) === 'pizarra');
+    const easel = await p.textContent('.court [data-zone="pizarra"]').catch(() => '');
+    check('Portada: la pizarra está en el jardín de la pista, con el próximo partido', easel.includes('FECHAS Y') && /JUE 10/.test(easel), easel);
+    check('Portada: con la foto, la tarjeta de la izquierda no sale', !(await p.locator('#pzCard').isVisible().catch(() => false)));
+    await p.click('.court [data-zone="pizarra"] .zone-hit', { force: true });
+    await p.waitForTimeout(1500);
+    check('Tocar la pizarra del jardín lleva a «Fechas y horarios»', await p.evaluate(() => window.PadelApp.state.view) === 'pizarra');
     await p.evaluate(() => window.PadelApp.go('estemes'));
     await p.waitForTimeout(900);
     check('«Mis partidos del mes» ya no tiene los horarios', await p.locator('#em-av').count() === 0);

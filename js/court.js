@@ -222,6 +222,26 @@
       '</g>';
   }
 
+  /* «Fechas y horarios»: la pizarra del club de pie en el jardín (PNG recortado).
+     (x, by) es el centro de su base; h, su alto en la foto; fs, el tamaño del rótulo. */
+  var EASEL_RATIO = 956 / 1431;
+  function easelMarkup(x, by, h, fs, sub) {
+    var w = h * EASEL_RATIO, top = by - h, ly = top - fs * 1.55;
+    return '<g class="zone easel" data-zone="pizarra" data-view="pizarra" tabindex="0" role="button" ' +
+      'aria-label="' + esc(NAME('pizarra')) + (sub ? ' · ' + esc(sub) : '') + '">' +
+      '<ellipse class="easel-shadow" cx="' + f(x) + '" cy="' + f(by - h * 0.012) + '" rx="' + f(w * 0.62) + '" ry="' + f(h * 0.045) + '"/>' +
+      '<image class="easel-img" href="assets/pizarra-mini.webp" x="' + f(x - w / 2) + '" y="' + f(top) + '" width="' + f(w) +
+      '" height="' + f(h) + '"/>' +
+      '<circle class="zb" cx="' + f(x) + '" cy="' + f(top + h * 0.42) + '" r="' + f(w * 0.2) + '" style="opacity:0"/>' +
+      '<rect class="zone-hit" x="' + f(x - Math.max(w, fs * 7.4) / 2 - fs * 0.3) + '" y="' + f(ly - fs * 2.6) + '" width="' +
+      f(Math.max(w, fs * 7.4) + fs * 0.6) + '" height="' + f(by - ly + fs * 2.6) + '" rx="10"/>' +
+      '<text class="zt" x="' + f(x) + '" y="' + f(ly - fs * 1.05) + '" font-size="' + f(fs) + '">FECHAS Y</text>' +
+      '<text class="zt" x="' + f(x) + '" y="' + f(ly) + '" font-size="' + f(fs) + '">HORARIOS</text>' +
+      (sub ? '<text class="zs easel-sub" x="' + f(x) + '" y="' + f(ly + fs * 0.95) + '" font-size="' + f(fs * 0.62) + '">' +
+        esc(String(sub).toUpperCase()) + '</text>' : '') +
+      '</g>';
+  }
+
   /* La pelota de pádel (foto recortada) y su sombra. La posición, el tamaño y
      el giro los pone el movimiento; aquí solo nace escondida en el origen. */
   function ballMarkup() {
@@ -259,12 +279,14 @@
     wide: { src: 'assets/pista-web.webp', W: 1672, H: 941, k: 1.6,
       pts: [[[-5, 20], [568, 247]], [[5, 20], [1102, 247]], [[-5, 3.05], [230, 585]], [[5, 3.05], [1441, 585]]],
       door: [835, 728], label: 824, net: [835, 372], netFs: 11, farSub: false, nearK: 0.82,
+      easel: { x: 300, by: 932, h: 215, fs: 12.5 },
       /* La mitad del fondo es muy estrecha en esta foto: botones menores, pegados
          al fondo sin tapar el escudo, y «Este mes» sentado en la cinta de la red. */
       farZ: 16.8, farK: 0.6, nearZ: 5.2 },
     tall: { src: 'assets/pista-movil.webp', W: 941, H: 1672, k: 2.35,
       pts: [[[-5, 20], [227, 447]], [[5, 20], [714, 447]], [[-5, 3.05], [-68, 1144]], [[5, 3.05], [1013, 1144]]],
       door: [477, 1362], label: 1462, net: [470, 700], netFs: 10.5,
+      easel: { x: 196, by: 1664, h: 250, fs: 10 },
       /* En el móvil la foto se recorta un poco por los lados para llenar la pantalla. */
       safeX: [85, 856] }
   };
@@ -322,6 +344,7 @@
       '<stop offset="1" stop-color="#ED6C05" stop-opacity="0"/></radialGradient></defs>'];
     ZONES.forEach(function (zn) { h.push(zoneMarkup(cam, zn, live, tall, k)); });
     h.push(doorMarkup(ph.door[0], ph.door[1], (tall ? 26 : 36) * k, (tall ? 14.5 : 20) * k, ph.label));
+    if (ph.easel && live.pizarra != null) h.push(easelMarkup(ph.easel.x, ph.easel.by, ph.easel.h, ph.easel.fs * k, live.pizarra));
     var netW = cam.hp(4.6, 10)[0] - cam.hp(-4.6, 10)[0];
     h.push(netMarkup(ph.net[0], ph.net[1], ph.netFs * k, live.estemes, netW));
     h.push(ballMarkup());

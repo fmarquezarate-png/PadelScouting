@@ -645,7 +645,9 @@
       historial: notes ? notes + (notes === 1 ? ' partido' : ' partidos') : 'Repásalas',
       analisis: 'Plan de juego',
       cronica: global.PadelApp ? global.PadelApp.seasonName((m.season || {}).slug) : '',
-      estemes: global.__NET_LABEL__ || (global.PadelEsteMes ? global.PadelEsteMes.netLabel() : '')
+      estemes: global.__NET_LABEL__ || (global.PadelEsteMes ? global.PadelEsteMes.netLabel() : ''),
+      /* La pizarra del jardín solo sale con sesión (sus datos son tuyos). */
+      pizarra: global.PadelAuth && global.PadelAuth.user() && global.PadelPizarra ? pizarraLine() : null
     };
 
     /* Marcador: quiénes sois, dónde estáis y cómo venís. */
@@ -714,6 +716,13 @@
   }
 
   /* La tarjeta de la pizarra en la portada: el próximo partido o lo que falta por fijar. */
+  /* Lo que se lee bajo la pizarra del jardín: el próximo partido o lo que falta. */
+  function pizarraLine() {
+    var P = global.PadelPizarra, it = P.nextItem(), und = P.undated();
+    if (it) return 'Próximo ' + P.dayText(it.f.scheduledAt) + ' · ' + P.hourText(it.f.scheduledAt);
+    if (und) return und + (und === 1 ? ' sin fecha' : ' sin fecha');
+    return 'Tus partidos';
+  }
   function pizarraCardHtml() {
     var P = global.PadelPizarra, it = P.nextItem(), und = P.undated();
     var line = it ? 'Próximo: <b>' + esc(P.dayText(it.f.scheduledAt)) + ' · ' + esc(P.hourText(it.f.scheduledAt)) + '</b> · ' +
@@ -727,6 +736,8 @@
     if (b) b.addEventListener('click', function () { (go || global.PadelApp.go)('pizarra'); });
   }
   function paintPizarraCard() {
+    var sub = document.querySelector('.court .easel .easel-sub');
+    if (sub) sub.textContent = pizarraLine().toUpperCase();
     var box = document.getElementById('pzCard');
     if (!box) return;
     box.innerHTML = pizarraCardHtml();

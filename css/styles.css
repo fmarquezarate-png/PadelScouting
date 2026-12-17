@@ -1344,3 +1344,10 @@ body[data-view="temporada"] .view-intro,body[data-view="liga"] .view-intro,body[
 .pz-card-l{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pz-card i{font-style:normal;font-size:1.3rem;color:var(--orange)}
 .pz-card:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+/* La pizarra en el jardín de la pista (js/court.js · easelMarkup). De noche, menos brillo para que no parezca pegada. */
+.court-over .easel-img{filter:brightness(.78) saturate(.9) drop-shadow(0 0 6px rgba(255,214,150,.18))}
+html[data-theme="light"] .court-over .easel-img{filter:brightness(.97)}
+.court-over .easel-shadow{fill:rgba(0,0,0,.45)}
+.court-over .easel:hover .easel-img,.court-over .easel:focus-visible .easel-img{filter:brightness(.95)}
+/* Con la foto, la pizarra del jardín sustituye a la tarjeta de la portada. */
+.home.has-photo #pzCard{display:none}

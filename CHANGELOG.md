@@ -18,6 +18,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **La pizarra en la pista**: en la portada, la pizarra del club está de pie en el jardín (abajo a la izquierda, junto
+  a la farola), con su rótulo «Fechas y horarios» y el próximo partido. Tocarla abre la pizarra. Es una zona más de la
+  pista (`js/court.js · easelMarkup`), así que se coloca bien en ordenador y en móvil, de día y de noche. Con la foto,
+  sustituye a la tarjeta de la izquierda. Imagen: `assets/pizarra-mini.webp`.
 - **Pizarra nueva, con sus proporciones reales**: imagen nueva de Fran (de frente, recta, 8 filas). Ya no se estira:
   en pantalla ancha se ve tal cual; en el móvil cada fila mide al menos 34 px para tocarla. Con más de 8 partidos,
   crece. Piezas: `assets/pizarra-{arriba,fila-vacia,fila-linea,abajo}.webp`.
