@@ -15,7 +15,7 @@
      puerta); la liga (el fondo); tu scouting (vuestro lado); tu cuenta. */
   var SECTIONS = [
     { group: '', items: [['inicio', 'inicio']] },
-    { group: 'Ahora', items: [['pizarra', 'pizarra'], ['estemes', 'estemes'], ['rival', 'rival']] },
+    { group: 'Ahora', items: [['pizarra', 'pizarra'], ['torneos', 'torneos'], ['estemes', 'estemes'], ['rival', 'rival']] },
     { group: 'La liga', items: [['liga', 'liga'], ['temporada', 'temporada'], ['cronica', 'cronica']] },
     { group: 'Tu libreta de scouting', items: [['registro', 'registro'], ['historial', 'historial'], ['analisis', 'analisis']] },
     { group: 'Tu cuenta', items: [['perfil', 'perfil'], ['config', 'config']] }
@@ -145,6 +145,7 @@
     if (user() && global.PadelEsteMes) global.PadelEsteMes.boot();
     if (user() && global.PadelPizarra) global.PadelPizarra.load(false);
     if (user() && global.PadelAjustes) global.PadelAjustes.load();
+    if (user() && global.PadelAmericanas) global.PadelAmericanas.load(false);
     if (user() && global.PadelSync) global.PadelSync.syncAll();
     if (user() && needsWelcome(p) && !welcomeSkipped) openWelcome(p || {});
   }
@@ -604,10 +605,15 @@
 
   /* ---------- Avisos (notificaciones en el móvil) ---------- */
   var AVISO_TIPOS = [
-    ['notifyReminders', 'La víspera de un partido', 'A las 20:00 del día antes, si tenéis partido con fecha.'],
+    ['notifyReminders', 'La víspera de un partido', 'A las {hora} del día antes, si tenéis partido o americana.'],
     ['notifyResults', 'Tu pareja apunta un resultado', 'Cuando tu pareja guarda un marcador vuestro.'],
-    ['notifyLoads', 'Nueva clasificación cargada', 'Cuando se sube la clasificación de tu competición, con vuestro puesto.']
+    ['notifyLoads', 'Nueva clasificación cargada', 'Cuando se sube la clasificación de tu competición, con vuestro puesto.'],
+    ['notifyAmericanas', 'Americana nueva', 'Cuando el club publica una americana. (Los avisos de las americanas en las que estáis apuntados llegan siempre.)']
   ];
+  function reminderHour() {
+    var h = global.PadelAjustes ? global.PadelAjustes.get().reminder_hour : 20;
+    return String(h == null ? 20 : h).padStart(2, '0') + ':00';
+  }
   function avisosCard(u, p) {
     var h = '<section class="card" id="cfg-avisos"><h3>Avisos</h3>';
     if (!u) return h + '<p class="field-note">Inicia sesión para recibir avisos en el móvil.</p>' +
@@ -617,7 +623,7 @@
       AVISO_TIPOS.map(function (t) {
         var on = p[t[0]] !== false;
         return '<label class="av-row"><input type="checkbox" data-pref="' + t[0] + '"' + (on ? ' checked' : '') + '>' +
-          '<span><b>' + t[1] + '</b><small>' + t[2] + '</small></span></label>';
+          '<span><b>' + t[1] + '</b><small>' + t[2].replace('{hora}', reminderHour()) + '</small></span></label>';
       }).join('') + '</div>' +
       '<p class="field-note">Estas preferencias van con tu cuenta: valen para todos tus aparatos con avisos activados.</p></section>';
     return h;

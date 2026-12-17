@@ -1,8 +1,8 @@
 /* ============================================================
    ajustes.js · los ajustes del club (PadelAjustes)
    Lo que decide el club y cambia desde Panel del club → Ajustes del club:
-   número de pistas y su nombre, lo que dura un partido de liga y la hora de
-   los recordatorios. Viven en la base (club_settings); aquí se guarda la
+   número de pistas y su nombre, lo que dura un partido de liga, la hora de
+   los recordatorios y los valores de partida de una americana nueva. Viven en la base (club_settings); aquí se guarda la
    última copia para que la app funcione sin red. Sin red y sin copia, valen
    los de partida (los mismos que club_settings_defaults() en la base).
    ============================================================ */
@@ -11,7 +11,8 @@
 
   var KEY = 'padel-scouting.ajustes.v1';
   var TIMEOUT_MS = 15000;
-  var DEFAULTS = { courts: 10, court_names: [], match_minutes: 75, reminder_hour: 20 };
+  var DEFAULTS = { courts: 10, court_names: [], match_minutes: 75, reminder_hour: 20,
+    am_defaults: { minutes: 120, pairs: 16, format: 'Pozo', category: 'mixta', levels: '', price: '', cancel_hours: 24, names_visible: 'todos' } };
   var cur = read();
 
   function read() {

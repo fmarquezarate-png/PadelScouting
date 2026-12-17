@@ -2,7 +2,8 @@
    Lo llama solo la base (notify_call), con la contraseña de la caja fuerte.
    Tipos: result (resultado apuntado → pareja), load (carga masiva → su competición),
    reminders (cada hora; solo actúa a la hora de los ajustes del club, 20:00 de España por defecto → partidos de mañana),
-   court (el club asigna, quita o se libera una pista → los cuatro jugadores y los admins), test.
+   court (el club asigna, quita o se libera una pista → los cuatro jugadores y los admins),
+   am (americanas: nueva, te apuntan, entras desde la lista de espera, cambio de fecha, cancelada), test.
    La primera vez genera las claves de avisos y las guarda cifradas en la base. */
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -73,6 +74,10 @@ Deno.serve(async (req) => {
       msgs = data || [];
     } else if (body.type === "court") {
       const { data, error } = await sb.rpc("notify_court_messages", { p: body });
+      if (error) throw error;
+      msgs = data || [];
+    } else if (body.type === "am") {
+      const { data, error } = await sb.rpc("notify_am_messages", { p: body });
       if (error) throw error;
       msgs = data || [];
     } else if (body.type === "test") {

@@ -67,7 +67,7 @@ const J = (r, o, st) => r.fulfill({ status: st || 200, contentType: 'application
   await p.evaluate(() => window.PadelApp.go('config')); await p.waitForTimeout(900);
   let card = await text(p, '#cfg-avisos');
   check('Con sesión: dice que este aparato aún no recibe avisos', card.includes('no recibe avisos'), card.slice(0, 120));
-  check('Tres tipos de aviso, cada uno por separado', (await p.$$('#av-prefs [data-pref]')).length === 3);
+  check('Cuatro tipos de aviso, cada uno por separado', (await p.$$('#av-prefs [data-pref]')).length === 4);
   check('Los tipos salen como están en tu cuenta (cargas desactivado)',
     await p.isChecked('[data-pref="notifyReminders"]') && !(await p.isChecked('[data-pref="notifyLoads"]')));
   await p.click('[data-av="on"]'); await p.waitForTimeout(1500);

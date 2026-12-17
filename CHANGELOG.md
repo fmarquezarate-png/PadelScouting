@@ -18,6 +18,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **Americanas y torneos** (menú «Ahora», v6): las americanas del club, en la app en lugar de listas en WhatsApp.
+  - Jugadores: «Me apunto» con su pareja (escrita a mano si no tiene la app; si la tiene, también le sale como suya).
+    Si está completa, entran en **lista de espera** y suben solos cuando alguien se borra (con aviso). Pueden borrarse
+    hasta el plazo de esa americana; desde la lista de espera, siempre.
+  - Cada americana tiene sus ajustes: duración, plazas, formato, categoría, niveles, precio, plazo para borrarse,
+    **quién ve los nombres** (todos / solo los apuntados / solo administradores), pistas que ocupa y una nota.
+  - Administradores: crear, editar, cerrar o reabrir, cancelar (avisa a los apuntados), apuntar o quitar parejas a mano y
+    **compartir en WhatsApp** (o copiar) la lista ya ordenada por pistas, como se hacía en el grupo.
+  - Los valores de partida de una americana nueva se cambian en **Panel del club → Ajustes del club**.
+  - Sale en la pizarra (fila de tu americana y el rincón «Próximos torneos», que lleva a la pantalla) y en
+    **Pistas de la semana**, que avisa si un partido de liga cae en una pista de una americana.
+  - Avisos: nuevo interruptor «Americana nueva»; además, aviso a la pareja apuntada, al subir de la lista de espera, si
+    cambia la fecha o se cancela, y recordatorio el día antes.
+  - Base: migraciones `2026-12-17c_americanas.sql` y `2026-12-17d_americanas_pistas_lista.sql` (aplicadas con el
+    conector); función de avisos `notify` v4. Pruebas: `test/qa-americanas.js`.
 - **Panel del club** (menú → solo administradores; también desde Configuración): toda la gestión junta. Pistas de la
   semana, **Ajustes del club** y Administradores (la tarjeta pasa de Configuración al panel). Hueco reservado para las
   americanas, que llegan en el siguiente paso.

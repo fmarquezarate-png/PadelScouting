@@ -52,6 +52,7 @@ async function mockApp(page, o) {
     if (S.admins.length <= 1) return J(r, { message: 'No se puede quitar al último administrador: el club se quedaría sin ninguno.' }, 400);
     S.admins = S.admins.filter(x => x.userId !== a.p_user); J(r, S.admins);
   });
+  await page.route('**/rest/v1/rpc/club_week_americanas', r => J(r, []));
   await page.route('**/rest/v1/rpc/club_week_matches', r => { S.weekCalls.push(JSON.parse(r.request().postData())); J(r, S.week); });
   await page.route('**/rest/v1/rpc/set_court', r => {
     const a = JSON.parse(r.request().postData()); S.courts.push(a);

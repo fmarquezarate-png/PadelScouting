@@ -48,7 +48,7 @@ button{cursor:pointer}
 .field-label .opt{color:var(--sage-dk);letter-spacing:.06em}
 .field-note{font:400 11px/1.5 var(--body);color:var(--mute);margin-top:7px}
 
-input[type=text],input[type=date],input[type=number],input[type=search],input[type=email],
+input[type=text],input[type=date],input[type=datetime-local],input[type=number],input[type=search],input[type=email],
 input[type=password],select,textarea{
   width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
   color:var(--bone);padding:13px 14px;outline:none;transition:border-color .15s}
@@ -1323,8 +1323,11 @@ body[data-view="temporada"] .view-intro,body[data-view="liga"] .view-intro,body[
 .pz-sub.l{color:#B4491F;font-weight:700;opacity:1}
 .pz-hit.is-done .pz-c:first-child{opacity:.75}
 @container (min-width:470px){ .pz-s{display:none} .pz-l{display:inline} }
-.pz-torneos{position:absolute;left:44%;width:31%;top:28%;height:12%;display:flex;align-items:center;justify-content:center;
-  font:700 max(12px,3.1cqw)/1 'Kalam',var(--body);color:var(--pz-q);white-space:nowrap}
+.pz-torneos{position:absolute;left:44%;width:31%;top:17%;height:20%;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;font:700 max(12px,3.1cqw)/1.05 'Kalam',var(--body);color:var(--pz-q);
+  background:none;border:0;padding:0 2px;cursor:pointer;overflow:hidden;min-height:34px}
+.pz-torneos span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-torneos:focus-visible{outline:2px solid var(--pz-q);outline-offset:2px;border-radius:4px}
 .pz-note{text-align:center;margin-bottom:14px}
 .pz-kinds{margin:6px 0 10px}
 .pz-res.w{color:var(--sage)}.pz-res.l{color:var(--brick)}
@@ -1398,3 +1401,42 @@ button.cp-tile:hover,button.cp-tile:focus-visible{border-color:var(--sage-dk)}
 .cs-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
 .cs-name input{width:100%;min-height:44px;text-align:center}
 .cs-intro{margin-bottom:18px}
+
+/* ---------- Americanas y torneos (js/americanas.js) ---------- */
+.am-card h3{margin-bottom:4px}
+.am-card.is-cancel{opacity:.7}
+.am-card.is-mine{border-color:var(--sage-dk)}
+.am-when{font-weight:700;margin:0 0 4px}
+.am-info{font-size:13px;color:var(--mute);margin:0 0 4px}
+.am-note{font-size:13px;margin:6px 0;white-space:pre-line}
+.am-state{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.am-chip{display:inline-block;padding:5px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);color:var(--bone)}
+.am-chip.good{border-color:rgba(104,127,78,.55);color:var(--sage)}
+.am-chip.warn{border-color:rgba(237,108,5,.42);color:var(--orange)}
+.am-chip.bad{border-color:rgba(180,73,31,.5);color:var(--brick)}
+.am-mine{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel2);margin:8px 0}
+.am-mine span{font-size:13px;color:var(--mute)}
+.am-join{margin-top:8px}
+.am-list{margin-top:10px}
+.am-court{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+.am-court-n{display:block;font:600 11px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.am-slot{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px}
+.am-slot > span:nth-child(2){flex:1}
+.am-slot.is-free i{color:var(--mute)}
+.am-slot.is-me,.am-wait li.is-me{font-weight:700;color:var(--sage)}
+.am-wait-t{margin:12px 0 6px;font-size:14px}
+.am-wait{margin:0 0 0 20px;padding:0}
+.am-wait li{min-height:40px;font-size:14px}
+.am-wait li span{margin-right:8px}
+.am-rm{min-height:36px}
+.am-admin{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.am-admin h4{font:600 11px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.btn-row.wrap{flex-wrap:wrap}
+.am-add{margin-top:10px}
+.am-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.am-cchips{display:flex;flex-wrap:wrap;gap:6px}
+.am-cchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.am-cchip input{width:18px;height:18px;accent-color:var(--sage-dk)}
+.cs-am{margin-top:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.pt-row.pt-am{border-style:dashed}
+.am-form textarea{width:100%}

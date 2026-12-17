@@ -69,8 +69,12 @@
         out.push({ kind: k, round: r, f: f });
       });
     });
-    /* Primero lo que tiene fecha (de antes a después); lo jugado sin fecha arriba;
-       lo pendiente sin fecha, al final («¿?»). */
+    return sortItems(out);
+  }
+
+  /* Primero lo que tiene fecha (de antes a después); lo jugado sin fecha arriba;
+     lo pendiente sin fecha, al final («¿?»). */
+  function sortItems(out) {
     function rank(it) {
       if (it.f.scheduledAt) return 1;
       return it.f.status === 'pendiente' ? 2 : 0;
@@ -82,6 +86,15 @@
       return a.f.id - b.f.id;
     });
   }
+
+  /* Mis americanas (js/americanas.js) como filas de la pizarra. */
+  function amItems() {
+    var A = global.PadelAmericanas;
+    return (A ? A.mine() : []).map(function (a) {
+      return { kind: 'americana', am: a, f: { id: a.id, scheduledAt: a.startsAt, status: 'pendiente' } };
+    });
+  }
+  function allItems(rounds) { return sortItems(items(rounds).concat(amItems())); }
 
   function played(f) { return f.status !== 'pendiente'; }
   function won(f) {
@@ -169,7 +182,10 @@
     if (!state.rounds) state.rounds = cacheRead();
     paint();
     load(false);
+    if (global.PadelAmericanas) global.PadelAmericanas.load(false);
   }
+  /* Cuando llegan las americanas (o cambian), la pizarra se repinta. */
+  global.addEventListener('padel:americanas', function () { paint(); });
 
   function paint() {
     var view = state.view;
@@ -180,7 +196,19 @@
     if (global.scrollY !== y) global.scrollTo({ top: y });
   }
 
+  function amRowHtml(it) {
+    var a = it.am, f = it.f, wait = a.mine && a.mine.waiting;
+    return '<button type="button" class="pz-hit pz-am" data-pz-am="' + a.id + '" aria-label="' +
+      esc('Americana ' + a.title + ': ' + dayText(f.scheduledAt) + ' a las ' + hourText(f.scheduledAt) + (wait ? ', en lista de espera' : '')) + '">' +
+      '<span class="pz-c">' + esc(dayText(f.scheduledAt)) + '</span>' +
+      '<span class="pz-c">' + esc(hourText(f.scheduledAt)) + '</span>' +
+      '<span class="pz-c pz-cat"><span class="pz-main"><span class="pz-s">Amer.</span><span class="pz-l">Americana</span></span>' +
+      '<span class="pz-sub">' + esc(a.title + (wait ? ' · en espera' : '')) + '</span></span>' +
+      '<span class="pz-c pz-court">' + (a.courts && a.courts.length === 1 ? esc(courtName(a.courts[0])) : '') + '</span></button>';
+  }
+
   function rowHtml(it) {
+    if (it.kind === 'americana') return amRowHtml(it);
     var f = it.f;
     var cat = '<span class="pz-main"><span class="pz-s">' + esc(KSHORT[it.kind]) + '</span><span class="pz-l">' + esc(KNAME[it.kind]) + '</span></span>';
     var lab = (KNAME[it.kind] + ' contra ' + (f.rivalLabel || 'rival')) + (f.court ? ', ' + courtLabel(f.court).toLowerCase() : '');
@@ -219,8 +247,16 @@
         '<div class="pz-heads" aria-hidden="true"></div></div>' +
       '<ol class="pz-rows" aria-label="Tus partidos">' + rows.join('') + '</ol>' +
       '<div class="pz-foot"><img src="assets/pizarra-abajo.webp" alt="" width="720" height="255">' +
-        '<span class="pz-torneos">Muy pronto</span></div>' +
+        torneosCorner() + '</div>' +
       '</div>';
+  }
+
+  /* El rincón «Próximos torneos»: la próxima americana; tocarlo abre «Americanas y torneos». */
+  function torneosCorner() {
+    var a = global.PadelAmericanas && global.PadelAmericanas.nextOne();
+    var txt = a ? '<span>' + esc(a.title) + '</span><span>' + esc(dayText(a.startsAt)) + '</span>' : '<span>Ver americanas</span>';
+    return '<button type="button" class="pz-torneos" data-pz-act="torneos" aria-label="Próximos torneos: ' +
+      esc(a ? 'americana ' + a.title + ', ' + dayText(a.startsAt) : 'ver las americanas') + '">' + txt + '</button>';
   }
 
   /* Competiciones con ronda en curso y pareja: las que tienen horarios. */
@@ -271,7 +307,7 @@
       h.push('</div>');
       return h.join('');
     }
-    var list = items(state.rounds);
+    var list = allItems(state.rounds);
     h.push(boardHtml(list));
     var und = undatedCount(state.rounds);
     if (!list.length) {
@@ -293,11 +329,18 @@
         openFixture(p[0], +p[1]);
       });
     });
+    view.querySelectorAll('[data-pz-am]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (global.PadelAmericanas) global.PadelAmericanas.focus(+b.getAttribute('data-pz-am'));
+        app().go('torneos');
+      });
+    });
     view.querySelectorAll('[data-pz-act]').forEach(function (b) {
       b.addEventListener('click', function () {
         var a = b.getAttribute('data-pz-act');
         if (a === 'retry') load(true);
         if (a === 'estemes') app().go('estemes');
+        if (a === 'torneos') app().go('torneos');
       });
     });
     bindHorarios(view);
