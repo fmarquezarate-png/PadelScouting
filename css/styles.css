@@ -1297,21 +1297,24 @@ body[data-view="temporada"] .view-intro,body[data-view="liga"] .view-intro,body[
   --pz-ink:#1C5A38;--pz-q:#E0690A;font-family:'Kalam',var(--body);color:var(--pz-ink)}
 .pz img{display:block;width:100%;height:auto}
 .pz-top,.pz-foot{position:relative}
-.pz-title{position:absolute;left:20%;right:16%;top:71.5%;height:10.5%;margin:0;display:flex;align-items:center;
-  justify-content:center;font:700 max(13px,4.3cqw)/1 'Kalam',var(--disp);color:var(--pz-ink);text-transform:uppercase;
+.pz-title{position:absolute;left:14%;right:14%;top:65.5%;height:10%;margin:0;display:flex;align-items:center;
+  justify-content:center;font:700 max(13px,4.2cqw)/1 'Kalam',var(--disp);color:var(--pz-ink);text-transform:uppercase;
   letter-spacing:.02em;white-space:nowrap;overflow:hidden}
 .pz-rows{list-style:none;margin:0;padding:0}
-.pz-row{position:relative;aspect-ratio:1089/180;background:url(../assets/pizarra-fila.webp) center/100% 100% no-repeat}
-.pz-hit{position:absolute;left:21.3%;width:63.4%;top:3%;bottom:15%;display:grid;
-  grid-template-columns:160fr 151fr 237fr 140fr;align-items:center;padding:0;background:none;border:0;border-radius:6px;
-  color:inherit;font:400 max(13px,3.9cqw)/1.1 'Kalam',var(--body);text-align:center;cursor:pointer;
+/* Fila: en ancho, la altura real de la pizarra (67 de 1086); en el móvil, al menos 34 px para el dedo. */
+.pz-row{position:relative;height:max(calc(67 / 1086 * 100cqw),34px);
+  background:url(../assets/pizarra-fila-linea.webp) left bottom/100% auto no-repeat,
+    url(../assets/pizarra-fila-vacia.webp) left top/100% auto repeat-y}
+.pz-hit{position:absolute;left:12%;width:75.9%;top:0;bottom:0;padding-bottom:1.2cqw!important;display:grid;
+  grid-template-columns:200fr 177fr 269fr 178fr;align-items:center;padding:0;background:none;border:0;border-radius:4px;
+  color:inherit;font:400 max(13px,2.7cqw)/1.05 'Kalam',var(--body);text-align:center;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
 .pz-hit:hover{background:rgba(28,90,56,.06)}
 .pz-hit:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
 .pz-c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0 3%;
   font-weight:700;white-space:nowrap}
-.pz-q{color:var(--pz-q);font-size:1.15em}
-.pz-tick{font-size:1.5em;line-height:1}
+.pz-q{color:var(--pz-q);font-size:1.1em}
+.pz-tick{font-size:1.35em;line-height:1}
 .pz-cat .pz-main{display:block;max-width:100%}
 .pz-l{display:none}
 .pz-sub{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:max(12px,.82em);
@@ -1320,7 +1323,7 @@ body[data-view="temporada"] .view-intro,body[data-view="liga"] .view-intro,body[
 .pz-sub.l{color:#B4491F;font-weight:700;opacity:1}
 .pz-hit.is-done .pz-c:first-child{opacity:.75}
 @container (min-width:470px){ .pz-s{display:none} .pz-l{display:inline} }
-.pz-torneos{position:absolute;left:52%;width:26%;top:24%;height:12%;display:flex;align-items:center;justify-content:center;
+.pz-torneos{position:absolute;left:44%;width:31%;top:28%;height:12%;display:flex;align-items:center;justify-content:center;
   font:700 max(12px,3.1cqw)/1 'Kalam',var(--body);color:var(--pz-q);white-space:nowrap}
 .pz-note{text-align:center;margin-bottom:14px}
 .pz-kinds{margin:6px 0 10px}

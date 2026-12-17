@@ -72,19 +72,19 @@ async function mockApp(page, o) {
     const { p, S } = await open();
     const r = await rows(p);
     check('Título con el mes', (await p.textContent('.pz-title')).trim() === 'Mis partidos · Diciembre', await p.textContent('.pz-title'));
-    check('Junta masculino y mixto (5 partidos) y rellena hasta 6 filas', r.length === 6 && r.filter(Boolean).length === 5, JSON.stringify(r));
+    check('Junta masculino y mixto (5 partidos) y rellena hasta 8 filas', r.length === 8 && r.filter(Boolean).length === 5, JSON.stringify(r));
     check('Orden por fecha: primero el 2 (mixto jugado)', /^Mié 2/.test(r[0]), r[0]);
     check('Jugado: ✓ y el resultado', r[0].includes('✓') && r[0].includes('3-6 4-6') && r[1].includes('✓') && r[1].includes('6-3 6-4'), r[0] + ' | ' + r[1]);
     check('Con fecha: día y hora en hora de aquí', r[2].includes('Jue 10') && r[2].includes('19:00') && r[2].includes('Mixto'), r[2]);
     check('Sin fecha: al final con «¿?»', r[4].includes('¿?') && r[4].includes('Ruiz / Sanz'), r[4]);
-    check('Fila vacía al final', r[5] === '');
+    check('Filas vacías al final', r[5] === '' && r[7] === '');
     check('Aviso de lo que falta por fijar', (await p.textContent('.pz-note')).includes('te falta 1 por fijar'));
     check('Pide la ronda de cada competición, de su temporada más reciente', S.slugs.includes('2026-s2') && S.slugs.includes('mixto-2026-s2') && !S.slugs.includes('2026-s1'), JSON.stringify(S.slugs));
     check('El título cabe entero', await p.$eval('.pz-title', e => e.scrollWidth <= e.clientWidth + 1));
     check('Debajo, «Nuestros horarios»', (await p.textContent('#pz-horarios')).includes('Nuestros horarios'));
     check('Elegir de qué pareja ver horarios (Masculino / Mixto)', await p.locator('[data-pz-kind]').count() === 2);
     const hit = await p.$eval('.pz-hit', b => { const r = b.getBoundingClientRect(); return r.height; });
-    check('Cada fila se puede tocar con el pulgar (≥ 44 px)', hit >= 44, hit);
+    check('Cada fila se puede tocar con el dedo (≥ 30 px)', hit >= 30, hit);
     const fs_ = await p.$eval('.pz-hit', b => parseFloat(getComputedStyle(b).fontSize));
     check('Letra de 13 px o más', fs_ >= 13, fs_);
 
@@ -124,10 +124,11 @@ async function mockApp(page, o) {
 
   /* ---------- crece con más de 6 ---------- */
   {
-    const extra = [FX(404, 'A / B', '2026-12-23T18:00:00Z'), FX(405, 'C / D', '2026-12-24T18:00:00Z')];
+    const extra = [FX(404, 'A / B', '2026-12-23T18:00:00Z'), FX(405, 'C / D', '2026-12-24T18:00:00Z'),
+      FX(406, 'E / F', '2026-12-26T18:00:00Z'), FX(407, 'G / H', '2026-12-27T18:00:00Z')];
     const { p } = await open({ masc: MASC(extra) });
     const r = await rows(p);
-    check('Con 7 partidos la pizarra tiene 7 filas', r.length === 7 && r.every(Boolean), r.length);
+    check('Con 9 partidos la pizarra crece a 9 filas', r.length === 9 && r.every(Boolean), r.length);
     await p.close();
   }
 

@@ -18,6 +18,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **Pizarra nueva, con sus proporciones reales**: imagen nueva de Fran (de frente, recta, 8 filas). Ya no se estira:
+  en pantalla ancha se ve tal cual; en el móvil cada fila mide al menos 34 px para tocarla. Con más de 8 partidos,
+  crece. Piezas: `assets/pizarra-{arriba,fila-vacia,fila-linea,abajo}.webp`.
 - **Fechas y horarios · la pizarra del club** (`js/pizarra.js`): apartado propio en el menú («Ahora») y tarjeta en la
   portada con el próximo partido. La pizarra de El Molí con **todos tus partidos del mes** de todas tus competiciones
   (masculino, mixto…), escritos a mano: fecha, hora y categoría. Se llena sola con las rondas en curso. Sin fecha →

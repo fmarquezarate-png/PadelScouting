@@ -6,10 +6,10 @@
      competición): no se escribe nada dos veces.
    · Orden: por fecha; los que aún no tienen fecha van al final con «¿?».
    · Jugados: ✓ y el resultado.
-   · Si hay más de 6, la pizarra crece (se repite una fila de la imagen).
+   · Si hay más de 8, la pizarra crece (se repite una fila de la imagen).
    · Tocar una fila: poner o cambiar fecha y hora, o ir al resultado.
    · Debajo, «Nuestros horarios» (js/horarios.js) de la competición elegida.
-   Imagen: assets/pizarra-{arriba,fila,abajo}.webp (tools/pizarra/construir.py).
+   Imagen: assets/pizarra-{arriba,fila-vacia,fila-linea,abajo}.webp (tools/pizarra/construir.py).
    ============================================================ */
 (function (global) {
   'use strict';
@@ -20,7 +20,7 @@
   var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  var MIN_ROWS = 6;
+  var MIN_ROWS = 8;
   var LOAD_TIMEOUT_MS = 15000;
   var STALE_MS = 60000;
   var CACHE_KEY = 'padel-scouting.pizarra.v1';
@@ -205,11 +205,11 @@
       rows.push('<li class="pz-row">' + (list[i] ? rowHtml(list[i]) : '') + '</li>');
     }
     return '<div class="pz">' +
-      '<div class="pz-top"><img src="assets/pizarra-arriba.webp" alt="" width="720" height="466">' +
+      '<div class="pz-top"><img src="assets/pizarra-arriba.webp" alt="" width="720" height="347">' +
         '<h2 class="pz-title">Mis partidos · ' + esc(MESES[now().getMonth()]) + '</h2>' +
         '<div class="pz-heads" aria-hidden="true"></div></div>' +
       '<ol class="pz-rows" aria-label="Tus partidos">' + rows.join('') + '</ol>' +
-      '<div class="pz-foot"><img src="assets/pizarra-abajo.webp" alt="" width="720" height="237">' +
+      '<div class="pz-foot"><img src="assets/pizarra-abajo.webp" alt="" width="720" height="255">' +
         '<span class="pz-torneos">Muy pronto</span></div>' +
       '</div>';
   }
