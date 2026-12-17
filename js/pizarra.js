@@ -14,6 +14,10 @@
 (function (global) {
   'use strict';
 
+  /* «Pista 3» o el nombre que le haya puesto el club (js/ajustes.js). */
+  function courtName(n) { return global.PadelAjustes ? global.PadelAjustes.courtName(n) : String(n); }
+  function courtLabel(n) { return global.PadelAjustes ? global.PadelAjustes.courtLabel(n) : 'Pista ' + n; }
+
   var KINDS = ['masculina', 'mixta', 'femenina'];
   var KNAME = { masculina: 'Masculino', mixta: 'Mixto', femenina: 'Femenino' };
   var KSHORT = { masculina: 'Masc.', mixta: 'Mixto', femenina: 'Fem.' };
@@ -179,7 +183,7 @@
   function rowHtml(it) {
     var f = it.f;
     var cat = '<span class="pz-main"><span class="pz-s">' + esc(KSHORT[it.kind]) + '</span><span class="pz-l">' + esc(KNAME[it.kind]) + '</span></span>';
-    var lab = (KNAME[it.kind] + ' contra ' + (f.rivalLabel || 'rival')) + (f.court ? ', pista ' + f.court : '');
+    var lab = (KNAME[it.kind] + ' contra ' + (f.rivalLabel || 'rival')) + (f.court ? ', ' + courtLabel(f.court).toLowerCase() : '');
     if (played(f)) {
       var w = won(f);
       return '<button type="button" class="pz-hit is-done" data-pz="' + it.kind + ':' + f.id + '" aria-label="' +
@@ -200,7 +204,7 @@
 
   /* La pista la pone el club (court_assignments); sin pista, la casilla queda en blanco. */
   function courtCell(f) {
-    return '<span class="pz-c pz-court">' + (f.court ? esc(f.court) : '') + '</span>';
+    return '<span class="pz-c pz-court">' + (f.court ? esc(courtName(f.court)) : '') + '</span>';
   }
 
   function boardHtml(list) {
@@ -334,14 +338,14 @@
     h.push('<h2 id="pz-t">Contra ' + esc(f.rivalLabel || 'rival') + '</h2>');
     if (played(f)) {
       var w = won(f);
-      h.push('<p class="lede">' + (f.scheduledAt ? esc(dayText(f.scheduledAt)) + ' · ' : '') + (f.court ? 'Pista ' + esc(f.court) + ' · ' : '') +
+      h.push('<p class="lede">' + (f.scheduledAt ? esc(dayText(f.scheduledAt)) + ' · ' : '') + (f.court ? esc(courtLabel(f.court)) + ' · ' : '') +
         '<b class="pz-res ' + (w ? 'w' : 'l') + '">✓ ' + (w ? 'Ganado' : 'Perdido') + ' · ' + esc(resultText(f)) + '</b></p>');
       h.push('<div class="btn-row"><button class="btn" data-pzm="result">Cambiar el resultado</button>' +
         '<button class="btn ghost" data-pzm="close">Cerrar</button></div></div>');
     } else {
-      if (f.court) h.push('<p class="lede">El club os ha puesto en la <b>pista ' + esc(f.court) + '</b>.</p>');
+      if (f.court) h.push('<p class="lede">El club os ha puesto en la <b>' + esc(courtLabel(f.court).toLowerCase()) + '</b>.</p>');
       h.push('<label class="em-date">Fecha y hora<input type="datetime-local" id="pz-when" value="' + esc(md.when) + '"></label>');
-      if (f.court) h.push('<div class="notice warn">Si cambias la fecha, la pista ' + esc(f.court) +
+      if (f.court) h.push('<div class="notice warn">Si cambias la fecha, la ' + esc(courtLabel(f.court).toLowerCase()) +
         ' se libera y el club tendrá que asignar otra (les avisamos).</div>');
       if (md.error) h.push('<div class="notice bad">' + esc(md.error) + '</div>');
       h.push('<div class="btn-row"><button class="btn primary" data-pzm="save"' + (md.busy ? ' disabled' : '') + '>' +

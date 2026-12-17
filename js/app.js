@@ -14,7 +14,7 @@
 
   var VIEWS = {
     inicio: {}, temporada: {}, rival: {}, liga: {}, registro: {}, historial: {},
-    analisis: {}, cronica: {}, config: {}, perfil: {}, estemes: {}, club: {}, pizarra: {}, pistas: {}
+    analisis: {}, cronica: {}, config: {}, perfil: {}, estemes: {}, club: {}, pizarra: {}, pistas: {}, clubpanel: {}
   };
   /* Los nombres viven en PadelData.NAMES (los mismos en la pista, el menú y el título). */
   Object.keys(VIEWS).forEach(function (k) {
@@ -1176,7 +1176,7 @@
 
   /* Pantallas personales: sin sesión llevan a iniciar sesión. */
   var PRIVATE = {};
-  ['estemes', 'pizarra', 'pistas', 'registro', 'historial', 'analisis'].forEach(function (k) { PRIVATE[k] = '«' + global.PadelData.NAMES[k] + '»'; });
+  ['estemes', 'pizarra', 'pistas', 'clubpanel', 'registro', 'historial', 'analisis'].forEach(function (k) { PRIVATE[k] = '«' + global.PadelData.NAMES[k] + '»'; });
 
   /* ---------- historial: «atrás» del móvil y botón «Volver» ----------
      Cada cambio de pantalla deja una entrada en el historial del navegador
@@ -1274,6 +1274,7 @@
     else if (view === 'estemes') global.PadelEsteMes.render($view, bindLiga);
     else if (view === 'pizarra') global.PadelPizarra.render($view);
     else if (view === 'pistas') global.PadelClubAdmin.renderPistas($view);
+    else if (view === 'clubpanel') global.PadelClubAdmin.renderPanel($view);
     else if (view === 'perfil') global.PadelShell.renderPerfil($view, bindLiga);
     else if (view === 'registro') renderRegistro();
     else if (view === 'historial') renderHistorial();

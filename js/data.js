@@ -108,6 +108,7 @@
     estemes: 'Mis partidos del mes',
     pizarra: 'Fechas y horarios',
     pistas: 'Pistas de la semana',
+    clubpanel: 'Panel del club',
     liga: 'Clasificación',
     temporada: 'Nuestra temporada',
     cronica: 'Crónica',
@@ -123,6 +124,7 @@
   var INTRO = {
     estemes: 'Tu grupo de este mes: rivales, cómo va el grupo y, al acabar cada partido, el resultado. Tu pareja lo ve igual.',
     pistas: 'Solo administradores: los partidos con fecha de la semana. Elige la pista de cada uno y avisamos a los cuatro jugadores.',
+    clubpanel: 'Solo administradores: la gestión del club en un sitio. Las pistas de la semana, los ajustes del club y quién es administrador.',
     pizarra: 'Todos tus partidos del mes en la pizarra del club. Toca uno para ponerle fecha y hora; debajo, vuestros horarios.',
     liga: 'Cómo va toda la liga: los grupos del mes con sus partidos y fechas, y la clasificación general.',
     temporada: 'Vuestro semestre de un vistazo: puesto, grupo y resultados mes a mes.',
@@ -137,7 +139,7 @@
   };
 
   /* Versión a la vista (Configuración y ventanas de importar): se cambia en cada subida. */
-  var VERSION = '17/12 · v4';
+  var VERSION = '17/12 · v5';
 
   global.PadelData = {
     VERSION: VERSION,

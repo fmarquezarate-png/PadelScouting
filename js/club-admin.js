@@ -3,16 +3,21 @@
    1. Configuración → «Administradores»: lista, añadir por correo y quitar.
       La base no deja quitar al último (admin_list / admin_add / admin_remove).
    2. «Pistas de la semana»: los partidos con fecha de la semana, cada uno una
-      vez, con un desplegable de pista (1–10). Avisa si dos partidos chocan en
-      la misma pista (un partido dura 75 min) y si las dos parejas apuntaron
-      fechas distintas. Al guardar, la base avisa a los cuatro jugadores.
-      Base: club_week_matches, set_court.
+      vez, con un desplegable de pista. Avisa si dos partidos chocan en la misma
+      pista y si las dos parejas apuntaron fechas distintas. Al guardar, la base
+      avisa a los cuatro jugadores. Base: club_week_matches, set_court.
+   3. «Panel del club»: todo lo de gestión junto (pistas, ajustes del club y
+      administradores). Los ajustes (número y nombre de las pistas, lo que dura
+      un partido, la hora de los recordatorios) se guardan con club_settings_set.
+   El número de pistas y los minutos salen de los ajustes (js/ajustes.js).
    ============================================================ */
 (function (global) {
   'use strict';
 
-  var COURTS = 10;
-  var MATCH_MIN = 75;
+  function AJ() { return global.PadelAjustes; }
+  function courts() { return AJ() ? +AJ().get().courts || 10 : 10; }
+  function matchMin() { return AJ() ? +AJ().get().match_minutes || 75 : 75; }
+  function courtLabel(n) { return AJ() ? AJ().courtLabel(n) : 'Pista ' + n; }
   var LOAD_TIMEOUT_MS = 15000;
   var KSHORT = { masculina: 'Masculino', mixta: 'Mixto', femenina: 'Femenino' };
   var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -159,14 +164,15 @@
   function shortWhen(iso) { var d = new Date(iso); return DIAS_C[d.getDay()] + ' ' + d.getDate() + ' · ' + hhmm(iso); }
   function keyOf(x) { return x.lo + '-' + x.hi + '-' + x.at; }
 
-  /* Choques: misma pista y menos de 75 min entre las horas de empezar. */
-  function conflicts(list) {
+  /* Choques: misma pista y menos de lo que dura un partido entre las horas de empezar. */
+  function conflicts(list, minutes) {
+    var mm = minutes || matchMin();
     var out = {};
     (list || []).forEach(function (a, i) {
       if (!a.court) return;
       (list || []).forEach(function (b, j) {
         if (i === j || b.court !== a.court) return;
-        if (Math.abs(Date.parse(a.at) - Date.parse(b.at)) < MATCH_MIN * 60000) (out[i] = out[i] || []).push(b);
+        if (Math.abs(Date.parse(a.at) - Date.parse(b.at)) < mm * 60000) (out[i] = out[i] || []).push(b);
       });
     });
     return out;
@@ -181,6 +187,7 @@
     if (!pt.week) pt.week = mondayOf(now());
     paintPistas();
     loadWeek();
+    if (AJ()) AJ().load().then(function () { if (!pt.loading) paintPistas(); });
   }
 
   function loadWeek() {
@@ -234,7 +241,7 @@
       h.push('<p class="note pt-sum">' + (n ? (n === 1 ? 'Falta 1 partido por asignar.' : 'Faltan ' + n + ' partidos por asignar.')
         : 'Todos los partidos de la semana tienen pista.') + ' Al asignar una pista, avisamos a los cuatro jugadores.</p>');
     }
-    h.push('<p class="note">Solo salen los partidos que alguna pareja ha fechado en la app. Un partido ocupa la pista ' + MATCH_MIN + ' minutos.</p>');
+    h.push('<p class="note">Solo salen los partidos que alguna pareja ha fechado en la app. Un partido ocupa la pista ' + matchMin() + ' minutos.</p>');
     h.push('</div>');
     view.innerHTML = h.join('');
     bindPistas(view);
@@ -247,8 +254,9 @@
     h.push('<div class="pt-teams"><span>' + esc(x.a || '—') + '</span><i>contra</i><span>' + esc(x.b || '—') + '</span></div>');
     if (x.assignable) {
       var opts = ['<option value="">Sin pista</option>'];
-      for (var c = 1; c <= COURTS; c++) {
-        opts.push('<option value="' + c + '"' + (x.court === c ? ' selected' : '') + '>Pista ' + c + '</option>');
+      var nc = Math.max(courts(), x.court || 0);
+      for (var c = 1; c <= nc; c++) {
+        opts.push('<option value="' + c + '"' + (x.court === c ? ' selected' : '') + '>' + esc(courtLabel(c)) + '</option>');
       }
       h.push('<label class="pt-court"><span class="sr-only">Pista para ' + esc(x.a) + ' contra ' + esc(x.b) + '</span>' +
         '<select data-pt-i="' + i + '"' + (busy ? ' disabled' : '') + '>' + opts.join('') + '</select></label>');
@@ -257,7 +265,7 @@
     if (x.played) notes.push('<span class="pt-n">Ya jugado.</span>');
     if (!x.assignable) notes.push('<span class="pt-n warn">Rival sin identificar en la liga: no se puede poner pista.</span>');
     if (clash) clash.forEach(function (o) {
-      notes.push('<span class="pt-n bad">⚠ Choca en la pista ' + o.court + ' con ' + esc(o.a) + ' contra ' + esc(o.b) +
+      notes.push('<span class="pt-n bad">⚠ Choca en la ' + esc(courtLabel(o.court).toLowerCase()) + ' con ' + esc(o.a) + ' contra ' + esc(o.b) +
         ' (' + esc(hhmm(o.at)) + ').</span>');
     });
     if (x.otherTimes && x.otherTimes.length) {
@@ -294,7 +302,7 @@
     paintPistas();
     DB().callAuthed('set_court', { p_lo: x.lo, p_hi: x.hi, p_at: x.at, p_court: court }).then(function () {
       x.court = court;
-      app().toast(court ? 'Pista ' + court + ' asignada. Avisamos a los cuatro jugadores.' : 'Pista quitada. Avisamos a los jugadores.');
+      app().toast(court ? courtLabel(court) + ' asignada. Avisamos a los cuatro jugadores.' : 'Pista quitada. Avisamos a los jugadores.');
     }, function (err) {
       /* No se da por guardado: el desplegable vuelve a lo que había. */
       x.court = before;
@@ -302,8 +310,134 @@
     }).then(function () { delete pt.saving[k]; paintPistas(); });
   }
 
+  /* ============================================================
+     3 · PANEL DEL CLUB (gestión junta) Y AJUSTES DEL CLUB
+     ============================================================ */
+  var cs = { draft: null, busy: false, error: null, msg: null, confirmReset: false };
+
+  /* Tarjeta corta en Configuración que lleva al panel. */
+  function panelLinkHtml() {
+    if (!DB().isAdmin()) return '';
+    return '<section class="card" id="cfg-panel"><h3>Panel del club</h3><p class="field-note">Solo administradores: ' +
+      'pistas de la semana, ajustes del club y quién es administrador.</p>' +
+      '<div class="btn-row"><button class="btn" data-goto="clubpanel">Abrir el panel del club</button></div></section>';
+  }
+
+  function renderPanel(view) {
+    if (!DB().isAdmin()) {
+      view.innerHTML = '<div class="page-narrow"><div class="notice">Esta pantalla es solo para administradores del club.</div></div>';
+      return;
+    }
+    cs.draft = null; cs.msg = null; cs.error = null; cs.confirmReset = false;
+    view.innerHTML = '<div class="page-narrow cp-page">' +
+      '<section class="card cp-nav"><h3>Gestión</h3><div class="cp-tiles">' +
+      '<button type="button" class="cp-tile" data-cp-go="pistas"><b>' + esc(global.PadelData.NAMES.pistas) + '</b>' +
+      '<span>Elegir la pista de cada partido con fecha.</span></button>' +
+      '<div class="cp-tile is-soon" aria-disabled="true"><b>Americanas</b><span>Llegan en el siguiente paso.</span></div>' +
+      '</div></section>' +
+      '<section class="card" id="cfg-club"></section>' +
+      adminCardHtml() + '</div>';
+    view.querySelectorAll('[data-cp-go]').forEach(function (b) {
+      b.addEventListener('click', function () { app().go(b.getAttribute('data-cp-go')); });
+    });
+    paintSettings();
+    bindAdminCard();
+    /* Lo último de la base; si no llega, se queda lo guardado (y se dice al guardar si falla). */
+    if (AJ()) AJ().load().then(function () { if (!cs.draft) paintSettings(); });
+  }
+
+  function draftFromSaved() {
+    var g = AJ() ? AJ().get() : { courts: 10, court_names: [], match_minutes: 75, reminder_hour: 20 };
+    return { courts: +g.courts || 10, names: (g.court_names || []).slice(), minutes: +g.match_minutes || 75,
+      hour: g.reminder_hour == null ? 20 : +g.reminder_hour };
+  }
+
+  /* Lo que hay escrito ahora en el formulario (para no perderlo al repintar). */
+  function readForm(box) {
+    var d = cs.draft || draftFromSaved();
+    var c = box.querySelector('#cs-courts'), m = box.querySelector('#cs-min'), hr = box.querySelector('#cs-hour');
+    if (c) d.courts = Math.max(1, Math.min(40, parseInt(c.value, 10) || d.courts));
+    if (m) d.minutes = parseInt(m.value, 10) || d.minutes;
+    if (hr) d.hour = +hr.value;
+    box.querySelectorAll('[data-cs-name]').forEach(function (i) { d.names[+i.getAttribute('data-cs-name')] = i.value; });
+    cs.draft = d;
+    return d;
+  }
+
+  function settingsInner() {
+    var d = cs.draft || draftFromSaved();
+    var D = AJ() ? AJ().DEFAULTS : { courts: 10, match_minutes: 75, reminder_hour: 20 };
+    var h = ['<h3>Ajustes del club</h3><p class="field-note cs-intro">Lo que decidís en el club. Al guardar, cambia al momento para ' +
+      'todos. Los de partida: ' + D.courts + ' pistas, partidos de ' + D.match_minutes + ' minutos y recordatorios a las ' +
+      pad(D.reminder_hour) + ':00.</p>'];
+    if (cs.error) h.push('<div class="notice bad">' + esc(cs.error) + '</div>');
+    if (cs.msg) h.push('<div class="notice good">' + esc(cs.msg) + '</div>');
+    h.push('<div class="field"><label for="cs-courts">Número de pistas</label>' +
+      '<input id="cs-courts" type="number" inputmode="numeric" min="1" max="40" value="' + d.courts + '"></div>');
+    var names = [];
+    for (var i = 0; i < d.courts; i++) {
+      names.push('<label class="cs-name"><span class="sr-only">Nombre de la pista ' + (i + 1) + '</span>' +
+        '<input type="text" maxlength="20" data-cs-name="' + i + '" placeholder="' + (i + 1) + '" value="' + esc(d.names[i] || '') + '"></label>');
+    }
+    h.push('<div class="field"><span class="field-label">Nombre de cada pista</span><div class="cs-names">' + names.join('') + '</div>' +
+      '<p class="field-note">Vacía = su número. Si una se llama distinto (por ejemplo «Central»), escríbelo y así sale en la app y en los avisos.</p></div>');
+    h.push('<div class="field"><label for="cs-min">Lo que dura un partido de liga (minutos)</label>' +
+      '<input id="cs-min" type="number" inputmode="numeric" min="30" max="240" step="5" value="' + d.minutes + '">' +
+      '<p class="field-note">Sirve para avisar en «Pistas de la semana» si dos partidos chocan en la misma pista.</p></div>');
+    var opts = [];
+    for (var hh = 0; hh < 24; hh++) opts.push('<option value="' + hh + '"' + (hh === d.hour ? ' selected' : '') + '>' + pad(hh) + ':00</option>');
+    h.push('<div class="field"><label for="cs-hour">Hora de los recordatorios</label><select id="cs-hour">' + opts.join('') + '</select>' +
+      '<p class="field-note">El día antes de cada partido, a esta hora (de España), avisamos a los jugadores.</p></div>');
+    h.push('<div class="btn-row"><button class="btn" data-cs="save"' + (cs.busy ? ' disabled' : '') + '>' +
+      (cs.busy ? 'Guardando…' : 'Guardar los ajustes') + '</button>' +
+      '<button class="btn ' + (cs.confirmReset ? 'danger' : 'ghost') + '" data-cs="reset"' + (cs.busy ? ' disabled' : '') + '>' +
+      (cs.confirmReset ? '¿Seguro? Volver a los de partida' : 'Volver a los de partida') + '</button></div>');
+    return h.join('');
+  }
+
+  function paintSettings() {
+    var box = document.getElementById('cfg-club');
+    if (!box) return;
+    box.innerHTML = settingsInner();
+    var c = box.querySelector('#cs-courts');
+    if (c) c.addEventListener('change', function () { readForm(box); cs.msg = null; paintSettings(); });
+    box.querySelectorAll('[data-cs]').forEach(function (b) {
+      b.addEventListener('click', function () { settingsAction(b.getAttribute('data-cs'), box); });
+    });
+  }
+
+  function settingsAction(a, box) {
+    cs.msg = null; cs.error = null;
+    if (a === 'reset') {
+      if (!cs.confirmReset) { readForm(box); cs.confirmReset = true; paintSettings(); return; }
+      var D = AJ().DEFAULTS;
+      saveSettings({ courts: D.courts, court_names: [], match_minutes: D.match_minutes, reminder_hour: D.reminder_hour },
+        'Hecho: vuelven a estar los ajustes de partida.');
+      return;
+    }
+    var d = readForm(box);
+    cs.confirmReset = false;
+    if (d.minutes < 30 || d.minutes > 240) { cs.error = 'La duración va de 30 a 240 minutos.'; paintSettings(); return; }
+    var names = d.names.slice(0, d.courts).map(function (x) { return String(x || '').trim().slice(0, 20); });
+    while (names.length && !names[names.length - 1]) names.pop();
+    saveSettings({ courts: d.courts, court_names: names, match_minutes: d.minutes, reminder_hour: d.hour },
+      'Guardado. Ya lo ve todo el club.');
+  }
+
+  function saveSettings(patch, okMsg) {
+    cs.busy = true; paintSettings();
+    AJ().save(patch).then(function () {
+      cs.draft = null; cs.msg = okMsg; cs.confirmReset = false;
+    }, function (err) {
+      /* No se da por guardado: lo escrito se queda en el formulario para reintentar. */
+      cs.error = 'No se ha guardado: ' + errText(err);
+      cs.confirmReset = false;
+    }).then(function () { cs.busy = false; paintSettings(); });
+  }
+
   global.PadelClubAdmin = {
     adminCardHtml: adminCardHtml, bindAdminCard: bindAdminCard, renderPistas: renderPistas,
-    _pure: { conflicts: conflicts, mondayOf: mondayOf, weekTitle: weekTitle }, _state: { ad: ad, pt: pt }
+    panelLinkHtml: panelLinkHtml, renderPanel: renderPanel,
+    _pure: { conflicts: conflicts, mondayOf: mondayOf, weekTitle: weekTitle }, _state: { ad: ad, pt: pt, cs: cs }
   };
 })(window);

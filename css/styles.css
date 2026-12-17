@@ -1386,3 +1386,15 @@ html[data-theme="light"] .pt-n.bad{color:var(--brick)}
 .pt-sum{margin-top:14px}
 /* La pista en la pizarra */
 .pz-court{font-size:1.25em}
+
+/* ---------- Panel del club (js/club-admin.js) ---------- */
+.cp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cp-tile{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:64px;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);color:inherit;font:inherit;cursor:pointer}
+.cp-tile b{font-weight:700}
+.cp-tile span{font-size:13px;color:var(--mute)}
+button.cp-tile:hover,button.cp-tile:focus-visible{border-color:var(--sage-dk)}
+.cp-tile.is-soon{cursor:default;opacity:.65;border-style:dashed}
+.cs-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.cs-name input{width:100%;min-height:44px;text-align:center}
+.cs-intro{margin-bottom:18px}

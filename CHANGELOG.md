@@ -18,6 +18,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **Panel del club** (menú → solo administradores; también desde Configuración): toda la gestión junta. Pistas de la
+  semana, **Ajustes del club** y Administradores (la tarjeta pasa de Configuración al panel). Hueco reservado para las
+  americanas, que llegan en el siguiente paso.
+- **Ajustes del club**: lo que antes estaba fijo en el código lo decide el club desde la app. Número de pistas (1–40) y
+  el nombre de cada una (vacía = su número; sale en la pizarra, en «Este mes», en «Pistas de la semana» y en los
+  avisos), lo que dura un partido de liga (para ver choques de pista) y la hora de los recordatorios. Botón «Volver a los
+  de partida» (10 pistas, 75 min, 20:00). La base comprueba el permiso y cada valor; sin red no se da nada por guardado.
+  Migración `2026-12-17b_ajustes_del_club.sql` (aplicada con el conector) y función `notify` v3 (lee la hora del ajuste).
 - **Administradores desde la app** (`js/club-admin.js`): en Configuración, quien ya es administrador ve la tarjeta
   «Administradores»: añadir a alguien por su correo (tiene que haber entrado en la app al menos una vez) y quitarlo
   (con confirmación; el último no se puede quitar). Ya no hace falta la IA para dar permisos.

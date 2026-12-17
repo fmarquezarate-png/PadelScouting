@@ -9,6 +9,9 @@
 (function (global) {
   'use strict';
 
+  /* «Pista 3» o el nombre que le haya puesto el club (js/ajustes.js). */
+  function courtLabel(n) { return global.PadelAjustes ? global.PadelAjustes.courtLabel(n) : 'Pista ' + n; }
+
   var L = global.Liga;
   function PL() { return global.PadelLiga; }
   function DB() { return global.PadelDB; }
@@ -435,7 +438,7 @@
     if (f.status === 'pendiente') {
       h.push('<label class="em-date">Fecha y hora<input type="datetime-local" data-fx-date="' + f.id + '" value="' +
         localValue(f.scheduledAt) + '"></label>');
-      if (f.court) h.push('<p class="note">Tenéis la <b>pista ' + esc(f.court) + '</b>. Si cambiáis la fecha, se libera y el club asignará otra.</p>');
+      if (f.court) h.push('<p class="note">Tenéis la <b>' + esc(courtLabel(f.court).toLowerCase()) + '</b>. Si cambiáis la fecha, se libera y el club asignará otra.</p>');
     }
     h.push('<div class="btn-row tight">' +
       (t ? '<button class="btn small" data-rival="' + t.id + '">Comparar →</button>' : '') +
@@ -459,7 +462,7 @@
     }
     if (f.status === 'wo_favor') return '<span class="em-chips"><span class="em-chip w">WO a favor</span>' + trust(f) + '</span>';
     if (f.status === 'wo_contra') return '<span class="em-chips"><span class="em-chip l">WO en contra</span>' + trust(f) + '</span>';
-    if (f.scheduledAt) return '<span class="em-chip">' + esc(shortWhen(f.scheduledAt)) + (f.court ? ' · Pista ' + esc(f.court) : '') + '</span>';
+    if (f.scheduledAt) return '<span class="em-chip">' + esc(shortWhen(f.scheduledAt)) + (f.court ? ' · ' + esc(courtLabel(f.court)) : '') + '</span>';
     return '<span class="em-chip muted">Sin fecha</span>';
   }
 

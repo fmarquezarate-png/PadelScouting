@@ -78,8 +78,12 @@
         return '<a class="dr-item dr-link" href="' + esc(cleanUrl(x.url)) + '" target="_blank" rel="noopener noreferrer">' +
           iconSvg(x.icon) + '<span>' + esc(x.title) + '</span><i class="dr-ext" aria-hidden="true">↗</i></a>';
       }).join('') +
-      /* Solo administradores: asignar pistas (js/club-admin.js). */
-      (DB().isAdmin() && global.PadelAuth && global.PadelAuth.user() ? '<button type="button" class="dr-item" data-drawer-go="pistas">' +
+      /* Solo administradores: el panel del club y, directo, las pistas (js/club-admin.js). */
+      (DB().isAdmin() && global.PadelAuth && global.PadelAuth.user() ? '<button type="button" class="dr-item" data-drawer-go="clubpanel">' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
+        'aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/>' +
+        '<circle cx="10" cy="12" r="2"/><circle cx="17.5" cy="17" r="1.6"/></svg><span>' + esc(global.PadelData.NAMES.clubpanel) + '</span></button>' +
+        '<button type="button" class="dr-item" data-drawer-go="pistas">' +
         iconSvg('reserva') + '<span>' + esc(global.PadelData.NAMES.pistas) + '</span></button>' : '') +
       '<button type="button" class="dr-item" data-drawer-go="club">' + iconSvg('info') + '<span>' +
       (list.length ? 'Todos los enlaces' : 'Enlaces del club') + '</span></button>';
