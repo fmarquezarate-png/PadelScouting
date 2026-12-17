@@ -1,7 +1,8 @@
 /* Emisor de avisos de Padel Scouting.
    Lo llama solo la base (notify_call), con la contraseña de la caja fuerte.
    Tipos: result (resultado apuntado → pareja), load (carga masiva → su competición),
-   reminders (cada hora; solo actúa a las 20:00 de España → partidos de mañana), test.
+   reminders (cada hora; solo actúa a las 20:00 de España → partidos de mañana),
+   court (el club asigna, quita o se libera una pista → los cuatro jugadores y los admins), test.
    La primera vez genera las claves de avisos y las guarda cifradas en la base. */
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -65,6 +66,10 @@ Deno.serve(async (req) => {
       const h = madridHour();
       if (h !== 20 && !body.force) return json({ skipped: "son las " + h + " en España; los recordatorios salen a las 20" });
       const { data, error } = await sb.rpc("notify_reminder_messages");
+      if (error) throw error;
+      msgs = data || [];
+    } else if (body.type === "court") {
+      const { data, error } = await sb.rpc("notify_court_messages", { p: body });
       if (error) throw error;
       msgs = data || [];
     } else if (body.type === "test") {

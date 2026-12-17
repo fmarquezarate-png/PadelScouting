@@ -435,6 +435,7 @@
     if (f.status === 'pendiente') {
       h.push('<label class="em-date">Fecha y hora<input type="datetime-local" data-fx-date="' + f.id + '" value="' +
         localValue(f.scheduledAt) + '"></label>');
+      if (f.court) h.push('<p class="note">Tenéis la <b>pista ' + esc(f.court) + '</b>. Si cambiáis la fecha, se libera y el club asignará otra.</p>');
     }
     h.push('<div class="btn-row tight">' +
       (t ? '<button class="btn small" data-rival="' + t.id + '">Comparar →</button>' : '') +
@@ -458,7 +459,7 @@
     }
     if (f.status === 'wo_favor') return '<span class="em-chips"><span class="em-chip w">WO a favor</span>' + trust(f) + '</span>';
     if (f.status === 'wo_contra') return '<span class="em-chips"><span class="em-chip l">WO en contra</span>' + trust(f) + '</span>';
-    if (f.scheduledAt) return '<span class="em-chip">' + esc(shortWhen(f.scheduledAt)) + '</span>';
+    if (f.scheduledAt) return '<span class="em-chip">' + esc(shortWhen(f.scheduledAt)) + (f.court ? ' · Pista ' + esc(f.court) : '') + '</span>';
     return '<span class="em-chip muted">Sin fecha</span>';
   }
 
@@ -532,6 +533,8 @@
       touched();
       var f = fixtureById(id);
       if (f && row) {
+        /* Fecha nueva = la pista del club se ha liberado (trigger en la base). */
+        if (Date.parse(f.scheduledAt || 0) !== Date.parse(row.scheduled_at || 0)) f.court = null;
         f.scheduledAt = row.scheduled_at; f.status = row.status; f.sets = row.sets; f.recordId = row.record_id; f.confirmed = !!row.confirmed;
       }
       cacheWrite(state.round);

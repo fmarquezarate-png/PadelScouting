@@ -179,7 +179,7 @@
   function rowHtml(it) {
     var f = it.f;
     var cat = '<span class="pz-main"><span class="pz-s">' + esc(KSHORT[it.kind]) + '</span><span class="pz-l">' + esc(KNAME[it.kind]) + '</span></span>';
-    var lab = (KNAME[it.kind] + ' contra ' + (f.rivalLabel || 'rival'));
+    var lab = (KNAME[it.kind] + ' contra ' + (f.rivalLabel || 'rival')) + (f.court ? ', pista ' + f.court : '');
     if (played(f)) {
       var w = won(f);
       return '<button type="button" class="pz-hit is-done" data-pz="' + it.kind + ':' + f.id + '" aria-label="' +
@@ -187,7 +187,7 @@
         '<span class="pz-c">' + (f.scheduledAt ? esc(dayText(f.scheduledAt)) : '—') + '</span>' +
         '<span class="pz-c pz-tick" aria-hidden="true">✓</span>' +
         '<span class="pz-c pz-cat">' + cat + '<span class="pz-sub ' + (w ? 'w' : 'l') + '">' + esc(resultText(f)) + '</span></span>' +
-        '<span class="pz-c"></span></button>';
+        courtCell(f) + '</button>';
     }
     var dated = !!f.scheduledAt;
     return '<button type="button" class="pz-hit" data-pz="' + it.kind + ':' + f.id + '" aria-label="' +
@@ -195,7 +195,12 @@
       '<span class="pz-c' + (dated ? '' : ' pz-q') + '">' + (dated ? esc(dayText(f.scheduledAt)) : '¿?') + '</span>' +
       '<span class="pz-c' + (dated ? '' : ' pz-q') + '">' + (dated ? esc(hourText(f.scheduledAt)) : '¿?') + '</span>' +
       '<span class="pz-c pz-cat">' + cat + '<span class="pz-sub">' + esc(f.rivalLabel || '') + '</span></span>' +
-      '<span class="pz-c"></span></button>';
+      courtCell(f) + '</button>';
+  }
+
+  /* La pista la pone el club (court_assignments); sin pista, la casilla queda en blanco. */
+  function courtCell(f) {
+    return '<span class="pz-c pz-court">' + (f.court ? esc(f.court) : '') + '</span>';
   }
 
   function boardHtml(list) {
@@ -329,12 +334,15 @@
     h.push('<h2 id="pz-t">Contra ' + esc(f.rivalLabel || 'rival') + '</h2>');
     if (played(f)) {
       var w = won(f);
-      h.push('<p class="lede">' + (f.scheduledAt ? esc(dayText(f.scheduledAt)) + ' · ' : '') +
+      h.push('<p class="lede">' + (f.scheduledAt ? esc(dayText(f.scheduledAt)) + ' · ' : '') + (f.court ? 'Pista ' + esc(f.court) + ' · ' : '') +
         '<b class="pz-res ' + (w ? 'w' : 'l') + '">✓ ' + (w ? 'Ganado' : 'Perdido') + ' · ' + esc(resultText(f)) + '</b></p>');
       h.push('<div class="btn-row"><button class="btn" data-pzm="result">Cambiar el resultado</button>' +
         '<button class="btn ghost" data-pzm="close">Cerrar</button></div></div>');
     } else {
+      if (f.court) h.push('<p class="lede">El club os ha puesto en la <b>pista ' + esc(f.court) + '</b>.</p>');
       h.push('<label class="em-date">Fecha y hora<input type="datetime-local" id="pz-when" value="' + esc(md.when) + '"></label>');
+      if (f.court) h.push('<div class="notice warn">Si cambias la fecha, la pista ' + esc(f.court) +
+        ' se libera y el club tendrá que asignar otra (les avisamos).</div>');
       if (md.error) h.push('<div class="notice bad">' + esc(md.error) + '</div>');
       h.push('<div class="btn-row"><button class="btn primary" data-pzm="save"' + (md.busy ? ' disabled' : '') + '>' +
         (md.busy ? 'Guardando…' : 'Guardar fecha') + '</button>' +
@@ -392,7 +400,10 @@
     if (v && isNaN(Date.parse(iso))) { md.error = 'Esa fecha no se entiende.'; paintModal(); return; }
     md.busy = true; md.error = null; paintModal();
     DB().callAuthed('update_fixture', { p_id: it.f.id, patch: { scheduledAt: iso } }).then(function (row) {
+      var moved = Date.parse(it.f.scheduledAt || 0) !== Date.parse((row ? row.scheduled_at : iso) || 0);
       it.f.scheduledAt = row ? row.scheduled_at : (iso || null);
+      /* Fecha nueva = la pista se ha liberado en la base (trigger). */
+      if (moved) it.f.court = null;
       if (row) { it.f.status = row.status; it.f.sets = row.sets; }
       cacheWrite();
       /* «Mis partidos del mes» comparte el partido: se le avisa para que no enseñe la fecha vieja. */

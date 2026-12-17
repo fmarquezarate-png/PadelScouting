@@ -73,6 +73,8 @@
   }
   function rememberMe(p) {
     if (p && (p.label || p.category || p.isAdmin)) lsSet(CFG.meKey, JSON.stringify(p)); else lsDel(CFG.meKey);
+    /* Ser o dejar de ser administrador cambia el menú («Pistas de la semana»). */
+    if (global.PadelEnlaces) global.PadelEnlaces.paintDrawer();
   }
   /* Administrador = lo dice la base (tabla admins). Aquí solo sirve para enseñar
      u ocultar el cargador: la base rechaza igualmente a quien no lo sea. */

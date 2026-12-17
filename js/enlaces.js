@@ -78,6 +78,9 @@
         return '<a class="dr-item dr-link" href="' + esc(cleanUrl(x.url)) + '" target="_blank" rel="noopener noreferrer">' +
           iconSvg(x.icon) + '<span>' + esc(x.title) + '</span><i class="dr-ext" aria-hidden="true">↗</i></a>';
       }).join('') +
+      /* Solo administradores: asignar pistas (js/club-admin.js). */
+      (DB().isAdmin() && global.PadelAuth && global.PadelAuth.user() ? '<button type="button" class="dr-item" data-drawer-go="pistas">' +
+        iconSvg('reserva') + '<span>' + esc(global.PadelData.NAMES.pistas) + '</span></button>' : '') +
       '<button type="button" class="dr-item" data-drawer-go="club">' + iconSvg('info') + '<span>' +
       (list.length ? 'Todos los enlaces' : 'Enlaces del club') + '</span></button>';
     if (!g._bound) {

@@ -554,6 +554,7 @@
       '<p class="field-note" id="app-version">Versión de la app: ' + ((global.PadelData && global.PadelData.VERSION) || '—') + '</p></section>');
 
     h.push(avisosCard(u, p));
+    if (u && global.PadelClubAdmin) h.push(global.PadelClubAdmin.adminCardHtml());
 
     h.push('<section class="card"><h3>Competición</h3>' +
       '<p class="field-note">Estás viendo <b>' + esc((global.PadelApp.KIND[global.PadelApp.kindOfSlug(slug)] || '') + ' · ' +
@@ -596,6 +597,7 @@
       }).catch(function (err) { global.PadelApp.toast(err.message, true); });
     });
     bindAvisos(u, redraw);
+    if (global.PadelClubAdmin) global.PadelClubAdmin.bindAdminCard();
     PL().bindLoader(view, redraw);
     bind();
   }

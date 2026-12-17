@@ -18,6 +18,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **Administradores desde la app** (`js/club-admin.js`): en Configuración, quien ya es administrador ve la tarjeta
+  «Administradores»: añadir a alguien por su correo (tiene que haber entrado en la app al menos una vez) y quitarlo
+  (con confirmación; el último no se puede quitar). Ya no hace falta la IA para dar permisos.
+- **Pistas de la semana** (menú → solo administradores): los partidos con fecha de lunes a domingo, agrupados por día.
+  Para cada uno se elige la pista (1–10). Avisa si dos partidos chocan en la misma pista (un partido dura 75 min), si
+  las dos parejas apuntaron horas distintas o si el rival no está identificado.
+- **La pista en la pizarra y en «Este mes»**: los jugadores ven «Pista N» en su partido. Si cambian la fecha, la pista
+  se libera sola.
+- **Avisos de pistas**: al asignar o quitar una pista, aviso a los cuatro jugadores; si una pareja cambia la fecha y la
+  pista se libera, aviso a los jugadores y a los administradores. Migración
+  `2026-12-17_administradores_y_pistas.sql` (aplicada con el conector) y función `notify` (tipo `court`, desplegada).
+  Prueba: `test/qa-pistas.js`.
 - **La pizarra en la pista**: en la portada, la pizarra del club está de pie en el jardín (abajo a la izquierda, junto
   a la farola), con su rótulo «Fechas y horarios» y el próximo partido. Tocarla abre la pizarra. Es una zona más de la
   pista (`js/court.js · easelMarkup`), así que se coloca bien en ordenador y en móvil, de día y de noche. Con la foto,
