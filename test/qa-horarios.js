@@ -1,4 +1,4 @@
-/* Nuestros horarios (Este mes): calendario de la pareja, editor en dos pasos, alcance por pareja,
+/* Nuestros horarios (en «Fechas y horarios»): calendario de la pareja, editor en dos pasos, alcance por pareja,
    pareja sin cuenta, fallo de red e imagen para compartir. */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -61,7 +61,7 @@ async function mockApp(page, o) {
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
     const S = await mockApp(p, o);
     await p.goto(BASE); await p.waitForTimeout(1800);
-    await p.evaluate(() => { document.getElementById('modal-root').innerHTML = ''; document.body.classList.remove('has-modal'); window.PadelApp.go('estemes'); });
+    await p.evaluate(() => { document.getElementById('modal-root').innerHTML = ''; document.body.classList.remove('has-modal'); window.PadelApp.go('pizarra'); });
     await p.waitForTimeout(1200);
     return { p, S };
   };
@@ -99,7 +99,7 @@ async function mockApp(page, o) {
     const hers = { '2026-09-17': 6, '2026-09-19': 15, '2026-09-24': 1 };
     const { p, S } = await open({ av: [ME(mine), MATE(hers)] });
     const t = await box(p);
-    check('Este mes enseña «Nuestros horarios»', t.includes('Nuestros horarios'));
+    check('Fechas y horarios enseña «Nuestros horarios»', t.includes('Nuestros horarios'));
     check('Pide los horarios de la ronda: equipo y mes', S.calls.some(c => c[0] === 'get' && c[1].p_team_id === 81 && c[1].p_month === '2026-09-01'));
     check('Jueves 17: verde con 19:15–21:45', await cell(p, '17').evaluate(e => e.classList.contains('both')) &&
       (await cell(p, '17').textContent()).includes('19:15–21:45'));

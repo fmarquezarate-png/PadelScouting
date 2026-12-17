@@ -10,6 +10,7 @@
 
   /* Iconos de trazo (24 × 24). Se usan en la pista y en el menú. */
   var ICONS = {
+    pizarra: '<rect x="4" y="3.5" width="16" height="11" rx="1"/><path d="M7.5 7h9M7.5 10.5h5.5M8 14.5 6 20.5M16 14.5l2 6M12 14.5v3"/>',
     inicio: '<path d="M4 11.5 12 4.5l8 7M6.5 9.8V19.5h11V9.8M10 19.5v-5h4v5"/>',
     temporada: '<rect x="4.5" y="5.5" width="15" height="14" rx="1.5"/><path d="M4.5 9.5h15M8.5 3.5v4M15.5 3.5v4M8 13h2M12 13h2M8 16h2"/>',
     rival: '<ellipse cx="8.2" cy="8.2" rx="3.6" ry="4.4" transform="rotate(-45 8.2 8.2)"/><ellipse cx="15.8" cy="8.2" rx="3.6" ry="4.4" transform="rotate(45 15.8 8.2)"/><path d="M10.9 10.9 18.8 18.8M13.1 10.9 5.2 18.8"/>',

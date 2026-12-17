@@ -686,6 +686,8 @@
     if (step) h.push('<div class="next-step" id="nextStep" role="button" tabindex="0" data-next-step><span class="ns-k">¿Qué hago ahora?</span>' +
       '<p class="ns-long">' + step.text + '</p><p class="ns-short">' + esc(step.short || step.btn) + ' <i aria-hidden="true">›</i></p>' +
       '<button type="button" class="btn primary ns-btn" tabindex="-1">' + esc(step.btn) + '</button></div>');
+    /* Fechas y horarios: la pizarra con tus partidos del mes (js/pizarra.js). */
+    if (global.PadelAuth && global.PadelAuth.user() && global.PadelPizarra) h.push('<div id="pzCard">' + pizarraCardHtml() + '</div>');
     h.push('<p class="home-hint">O toca cualquier zona de la pista.</p>');
     h.push('</div>');
     h.push('<div class="court-host" id="courtHost"></div>');
@@ -703,11 +705,32 @@
       nsb.addEventListener('click', function () { step.run(); });
       nsb.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); step.run(); } });
     }
+    bindPizarraCard(view, go);
     animateRank();
     global.PadelCourt.mount(document.getElementById('courtHost'), live, go);
     /* La primera vez que se ve la pista: el recorrido guiado. */
     if (global.PadelRecorrido) setTimeout(function () { global.PadelRecorrido.maybeStart(); }, 1200);
     bind();
+  }
+
+  /* La tarjeta de la pizarra en la portada: el próximo partido o lo que falta por fijar. */
+  function pizarraCardHtml() {
+    var P = global.PadelPizarra, it = P.nextItem(), und = P.undated();
+    var line = it ? 'Próximo: <b>' + esc(P.dayText(it.f.scheduledAt)) + ' · ' + esc(P.hourText(it.f.scheduledAt)) + '</b> · ' +
+        esc(P.KNAME[it.kind]) : (und ? '<b>' + und + (und === 1 ? ' partido' : ' partidos') + ' sin fecha</b>' : 'Tus partidos del mes');
+    return '<button type="button" class="pz-card" data-pz-card>' + (global.PadelCourt ? global.PadelCourt.icon('pizarra') : '') +
+      '<span><span class="pz-card-k">Fechas y horarios</span><span class="pz-card-l">' + line + '</span></span>' +
+      '<i aria-hidden="true">›</i></button>';
+  }
+  function bindPizarraCard(view, go) {
+    var b = view.querySelector('[data-pz-card]');
+    if (b) b.addEventListener('click', function () { (go || global.PadelApp.go)('pizarra'); });
+  }
+  function paintPizarraCard() {
+    var box = document.getElementById('pzCard');
+    if (!box) return;
+    box.innerHTML = pizarraCardHtml();
+    bindPizarraCard(box, null);
   }
 
   /* Portada sin pareja: la liga en cuatro datos y la puerta para elegir una. */
@@ -761,6 +784,7 @@
   }
 
   global.PadelGeneral = {
+    paintPizarraCard: paintPizarraCard,
     renderGeneral: renderGeneral, renderCronica: renderCronica, renderInicio: renderInicio
   };
 })(window);

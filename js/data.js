@@ -106,6 +106,7 @@
   var NAMES = {
     inicio: 'La pista',
     estemes: 'Mis partidos del mes',
+    pizarra: 'Fechas y horarios',
     liga: 'Clasificación',
     temporada: 'Nuestra temporada',
     cronica: 'Crónica',
@@ -119,7 +120,8 @@
   };
   /* Una frase bajo el título: para qué sirve la pantalla y qué hacer en ella. */
   var INTRO = {
-    estemes: 'Tu grupo de este mes: pon fecha a cada partido y, al acabar, apunta el resultado. Tu pareja lo ve igual.',
+    estemes: 'Tu grupo de este mes: rivales, cómo va el grupo y, al acabar cada partido, el resultado. Tu pareja lo ve igual.',
+    pizarra: 'Todos tus partidos del mes en la pizarra del club. Toca uno para ponerle fecha y hora; debajo, vuestros horarios.',
     liga: 'Cómo va toda la liga: los grupos del mes con sus partidos y fechas, y la clasificación general.',
     temporada: 'Vuestro semestre de un vistazo: puesto, grupo y resultados mes a mes.',
     cronica: 'La temporada contada: rachas, mejores partidos y momentos clave.',
@@ -133,7 +135,7 @@
   };
 
   /* Versión a la vista (Configuración y ventanas de importar): se cambia en cada subida. */
-  var VERSION = '01/12 · v4';
+  var VERSION = '17/12 · v1';
 
   global.PadelData = {
     VERSION: VERSION,

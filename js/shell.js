@@ -15,7 +15,7 @@
      puerta); la liga (el fondo); tu scouting (vuestro lado); tu cuenta. */
   var SECTIONS = [
     { group: '', items: [['inicio', 'inicio']] },
-    { group: 'Ahora', items: [['estemes', 'estemes'], ['rival', 'rival']] },
+    { group: 'Ahora', items: [['pizarra', 'pizarra'], ['estemes', 'estemes'], ['rival', 'rival']] },
     { group: 'La liga', items: [['liga', 'liga'], ['temporada', 'temporada'], ['cronica', 'cronica']] },
     { group: 'Tu libreta de scouting', items: [['registro', 'registro'], ['historial', 'historial'], ['analisis', 'analisis']] },
     { group: 'Tu cuenta', items: [['perfil', 'perfil'], ['config', 'config']] }
@@ -143,6 +143,7 @@
   function onProfile(p) {
     paintAvatar();
     if (user() && global.PadelEsteMes) global.PadelEsteMes.boot();
+    if (user() && global.PadelPizarra) global.PadelPizarra.load(false);
     if (user() && global.PadelSync) global.PadelSync.syncAll();
     if (user() && needsWelcome(p) && !welcomeSkipped) openWelcome(p || {});
   }

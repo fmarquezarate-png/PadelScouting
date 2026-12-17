@@ -310,8 +310,10 @@
     }
     h.push('</section>');
 
-    /* Nuestros horarios: cuándo puede jugar la pareja (js/horarios.js). */
-    if (global.PadelHorarios) h.push(global.PadelHorarios.sectionHtml(r, m));
+    /* Fechas y horarios vive en su propia pantalla (la pizarra, js/pizarra.js). */
+    h.push('<section class="blk em-pz"><button type="button" class="pz-link" data-em-pz>' +
+      '<span><b>Fechas y horarios</b><small>Tus partidos del mes en la pizarra y vuestros horarios cruzados</small></span>' +
+      '<i aria-hidden="true">›</i></button></section>');
 
     if (members.length >= 2) h.push(groupTableHtml(m, me, members, known));
 
@@ -513,7 +515,9 @@
         global.PadelApp.prefillRegistro(f, f.sets);
       });
     });
-    if (global.PadelHorarios) global.PadelHorarios.bind(view);
+    view.querySelectorAll('[data-em-pz]').forEach(function (b) {
+      b.addEventListener('click', function () { global.PadelApp.go('pizarra'); });
+    });
     bind();
   }
 
@@ -533,8 +537,9 @@
       cacheWrite(state.round);
       PL().rebuild();
       if (msg) global.PadelApp.toast(msg);
+      if (global.PadelPizarra) global.PadelPizarra.invalidate();
       var app = global.PadelApp;
-      if (['inicio', 'estemes', 'temporada'].indexOf(app.state.view) >= 0) app.go(app.state.view);
+      if (['inicio', 'estemes', 'temporada', 'pizarra'].indexOf(app.state.view) >= 0) app.go(app.state.view);
       return row;
     }).catch(function (err) { global.PadelApp.toast(err.message, true); throw err; });
   }

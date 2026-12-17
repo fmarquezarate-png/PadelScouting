@@ -18,6 +18,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `test/qa-seguridad.js` + `test/serve-headers.py` (sirve en local con las cabeceras de Vercel).
 
 ### Added
+- **Fechas y horarios · la pizarra del club** (`js/pizarra.js`): apartado propio en el menú («Ahora») y tarjeta en la
+  portada con el próximo partido. La pizarra de El Molí con **todos tus partidos del mes** de todas tus competiciones
+  (masculino, mixto…), escritos a mano: fecha, hora y categoría. Se llena sola con las rondas en curso. Sin fecha →
+  «¿?» en naranja al final; jugado → ✓ y el resultado. Con más de 6, la pizarra crece. Tocar un partido: poner o
+  cambiar fecha y hora, o ir al resultado. Sin red no se borra: se queda la última copia y lo avisa.
+  La columna «Pista» y «Próximos torneos» (americanas) llegan en las fases siguientes.
+- **«Nuestros horarios» se muda** de «Mis partidos del mes» a «Fechas y horarios», debajo de la pizarra, con un botón
+  para elegir pareja (masculino / mixto). En «Mis partidos del mes» queda un enlace.
+- Imagen en tres piezas ligeras (`assets/pizarra-*.webp`, ~70 KB en total) hechas con `tools/pizarra/construir.py`
+  desde el PNG original. Pruebas: `test/qa-pizarra.js`.
 - **Nuestros horarios · «Bloques que nunca puedo»**: eliges un bloque (18:00 · 19:15 · 20:30 · 21:45) para todos los
   días entre semana o para un día concreto, o un sábado/domingo entero. Se guarda en tu cuenta y se quita de tus
   horarios de ese mes en adelante, en todas tus parejas (los meses pasados no cambian). Tu pareja ve la regla
